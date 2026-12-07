@@ -108,3 +108,50 @@ PLEASE IMPLEMENT THIS PLAN:
 - Se contrastó con `especificacion_tecnica.md`: `answer` null y `reason` no vacío en `needs_review`, derivación del conjunto cuando una parte lo requiere y que no se exige responder parcialmente dentro de `answer`.
 - Se verificó contra `knowledge_base.md` cada hecho que la tabla propone informar: edad mínima de 16 años, formulario electrónico, correo y confirmación por correo, y duraciones de ocho, seis y cuatro semanas.
 - Se comprobó que la bitácora solo recibió líneas agregadas al final y que el diseño no quedó con la contradicción en la sección de alcance.
+
+## 2026-12-07 · Bitácora del equipo del 1 y 7 de diciembre
+
+### Pedido original
+
+> Hagamos la bitacora del martes pasado 1-dic y la de hoy 7-dic.
+> 1-dic:
+>
+> * organizacion de horarios de trabajo (decidimos dedicarle full-time la semana del 7 al 11-dic en la medida que nos podamos tomar tiempos libres de trabajo y responsabilidades extra).
+> * creamos un primer repositorio con el zip indicado en el momento por el portal del curso y añadimos colaboradores.
+> * comenzamos a esbozar un diseño preliminar del flujo de la aplicacion par acontinuar en la siguiente instancia
+>
+> 7-dic:
+>
+> * debido a un cambio en el zip file de starter del portal, y al no tener aun un gran avance, decidimos crear desde cero un repositorio y subir los nuevos archivos. configuramos colaboradores y clonamos cada uno en su terminal.
+> * creamos rama development para avanzar allí todo el desarrollo sin chocar con main (rama producción) y decidimos crear ramas con los desarrollos específicos que cada uno vaya llevando, previo a subir a development.
+> * Creamos files Agents.md, bitacoraIA.md y bitacora.md como agente de cabecera del proyecto que principalmente nos ayude a redactar decisiones y avances de código pequeños con explicaciones, considerando los requerimientos del proyecto en todo momento.
+> * Creamos file diseño.md con la primera versión del diesño del flujo del desarrollo.
+> * Acordamos aprovechar la instancia presencial de mañana para organizar y dividir el trabajo de los próximos 3 días en principio, y la frecuencia de reuniones de actualizacion de avances.
+>
+> Dame tu version del registro de bitacora.md asi la revisamos antes de crear el registro en el file
+
+### Indicaciones posteriores
+
+> falta Eliza Curbelo como integrante
+
+> no repitas creamos di creamos: y luego bullets
+
+> dale
+
+> Sí
+
+### Cambios realizados
+
+- Se creó `docs/bitacora.md` con la estructura de `plantillas/bitacora.md`: integrantes y acuerdos, y las entradas del 1 y del 7 de diciembre. El usuario revisó la propuesta y confirmó antes de crear el archivo.
+- Además de lo dictado por el usuario, la IA propuso en la entrada del 7 de diciembre las referencias a commits, las decisiones de diseño, el uso de IA y su verificación, y el material corregido, tomados del repositorio y de esta bitácora.
+- Se agregó a Eliza Curbelo como integrante y se la incluyó como participante en ambas fechas. Los elementos creados el 7 de diciembre se agruparon bajo «Creamos:».
+- Se agregó esta entrada al final de `docs/bitacoraIA.md`.
+
+### Mensaje del commit
+
+`docs: registrar la bitácora del 1 y 7 de diciembre`
+
+### Verificaciones realizadas
+
+- Se comprobó que `docs/bitacora.md` no existía antes de crearlo.
+- Se comprobó que `docs/bitacoraIA.md` solo recibió líneas agregadas al final.
