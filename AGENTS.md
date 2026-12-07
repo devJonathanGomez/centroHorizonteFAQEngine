@@ -7,7 +7,7 @@ Este proyecto es la entrega final de un certificado en IA. El equipo debe poder 
 - Completá un objetivo pequeño y comprobable por pedido. Si implica código, implementá solo la porción necesaria para ese objetivo. Dejá el siguiente paso para otro pedido.
 - Verificá el cambio y explicá en pocas líneas qué hiciste, cómo funciona y qué comprobaste. Indicá cualquier comprobación pendiente.
 - Usá datos sintéticos y mantené las credenciales y los archivos de ejecución local fuera del repositorio.
-- Para crear o editar `docs/bitacora.md`, esperá un pedido explícito del usuario sobre ese archivo. Presentale los cambios propuestos y esperá su confirmación antes de aplicarlos.
+- Para crear o editar `docs/bitacora.md` y `AGENTS.md`, esperá un pedido explícito del usuario sobre ese archivo. Presentale los cambios propuestos y esperá su confirmación antes de aplicarlos.
 
 ## Bitácora de IA y commits
 
