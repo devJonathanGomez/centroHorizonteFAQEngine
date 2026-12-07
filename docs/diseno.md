@@ -24,6 +24,8 @@ Qué no cubre:
 
 Una consulta entra como un archivo de `inbox/`, recorre Python, n8n y Gemini, y vuelve a Python, que valida el resultado y lo guarda en `data/state.json`.
 
+Véase anexo_1.svg
+
 ```mermaid
 flowchart TD
   A["Cargar config y state.json"] --> B{"state.json corrupto?"}

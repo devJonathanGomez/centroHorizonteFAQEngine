@@ -11,3 +11,4 @@ apikey*
 credentials*.json
 database.sqlite*
 .github/
+Claude outputs/
