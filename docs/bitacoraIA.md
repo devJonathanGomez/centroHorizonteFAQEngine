@@ -52,3 +52,106 @@ PLEASE IMPLEMENT THIS PLAN:
 
 - Se comprobó que los únicos archivos nuevos eran `AGENTS.md` y `docs/bitacoraIA.md` y que Git no mostraba cambios en archivos ya versionados.
 - Se validaron la codificación UTF-8, los saltos de línea finales y los destinos de los enlaces. La revisión del contenido y la búsqueda de patrones habituales no detectaron credenciales.
+
+## 2026-12-07 · Documento de diseño del flujo
+
+### Pedido original
+
+> tomando como referencia el excalidraw que generaste, produce el docs/diseño.md de diseño de flujo requerido en el proyecto. Lee las especificaciones necesarias yhacenos las consultas que creas pertinentes para optimizar el resultado
+
+### Respuestas del usuario a las consultas previas
+
+- Persistencia: un único `state.json`, sin SQLite ni archivo final aparte.
+- Nodo de n8n: Basic LLM Chain con salida estructurada, no AI Agent.
+- Archivo y commit: `docs/diseno.md`, con commit y entrada de bitácora.
+- Organización del trabajo: dejar pendiente, porque el equipo aún no la definió.
+
+### Cambios realizados
+
+- Se creó `docs/diseno.md` a partir de `plantillas/diseno.md`, con sus cuatro secciones: problema y alcance, recorrido de una consulta, decisiones y organización del trabajo.
+- Alcance: se declararon el circuito (inbox, n8n, Gemini, estado) y los límites (sin contacto humano real, sin respuestas parciales, sin RAG, solo datos sintéticos en local).
+- Recorrido: dos diagramas Mermaid, uno para el procesador Python y otro para el subflujo de n8n, más tablas de responsabilidades por componente y de estados (`resolved`, `needs_review`, `error`) alineadas con `especificacion_tecnica.md`.
+- Decisiones: estado en un único `data/state.json` con escritura atómica y alternativa SQLite descartada; una sola llamada a Gemini y alternativas descartadas (dos pasos, AI Agent); base documental completa en el prompt; tratamiento de consultas con varias partes, con las consultas 009 a 012 como casos que condicionan el diseño; manejo de errores con validación en dos capas y tiempos de espera ordenados (60 s en n8n, 90 s en el cliente).
+- Organización del trabajo: se dejó pendiente la asignación de integrantes y la revisión cruzada, y se incluyó un orden previsto de iteraciones.
+- No se versionó la carpeta `Claude outputs/`, que contiene el `.excalidraw` usado como borrador y no forma parte de este objetivo.
+
+### Mensaje del commit
+
+`docs: definir el diseño del flujo de consultas`
+
+### Verificaciones realizadas
+
+- Se contrastó el contenido con `especificacion_tecnica.md` (contrato de seis campos, estados, política de derivación, persistencia en JSON), `criterios_evaluacion.md` (evidencias de diseño y decisiones) y `compose.yaml` (timeout de ejecución de 60 s y acceso de solo lectura a la base).
+- Se verificó contra `knowledge_base.md` y las consultas públicas que los casos 009 a 012 se describen según lo que la base publica. Los resultados esperados definitivos quedan para `docs/pruebas.md`.
+- No se ejecutó código ni se renderizaron los diagramas Mermaid; queda pendiente comprobar su visualización en el repositorio remoto.
+
+## 2026-12-07 · Salida de las consultas con varias partes
+
+### Pedido original
+
+> en esta parte: Consultas con varias partes [...] estaria bueno colocar qué es lo que va en el output ya que nos interesa que se envíe al usuario la respuesta de lo que sí puede responder y que diga que se deriva sobre lo otro
+
+### Cambios realizados
+
+- En `docs/diseno.md`, la sección «Consultas con varias partes» ahora define el contenido de la salida. La consulta queda en `needs_review`, pero `reason` informa primero lo que sí se puede responder, luego qué parte se deriva a revisión humana y por último el motivo.
+- Se eligió `reason` y no `answer` porque `especificacion_tecnica.md` exige `answer = null` en `needs_review` y fija las seis propiedades del contrato. Se registraron como alternativas descartadas agregar un campo propio o completar `answer`, y se anotó que cambiar el contrato requiere acordarlo con el mentor.
+- Se agregó un ejemplo ilustrativo de `reason` para `consulta_009` y se amplió la tabla de las consultas 009 a 012 con las columnas «Se informa en reason», «Se deriva y por qué» y «Estado esperado». Se dejó constancia de que `sources` cubre las fuentes de la parte informada y las de la derivación, y de la consecuencia para las pruebas.
+- En «Problema y alcance» se corrigió la línea «No responde parcialmente», que contradecía este criterio. Ahora aclara que no se marca como `resolved` una consulta con una parte sin respaldo, pero que el motivo informa lo que sí puede responderse.
+- No se incluyó el cambio de `.gitignore` (línea `Claude outputs/`), que no corresponde a este objetivo.
+
+### Mensaje del commit
+
+`docs: definir la salida de las consultas con varias partes`
+
+### Verificaciones realizadas
+
+- Se contrastó con `especificacion_tecnica.md`: `answer` null y `reason` no vacío en `needs_review`, derivación del conjunto cuando una parte lo requiere y que no se exige responder parcialmente dentro de `answer`.
+- Se verificó contra `knowledge_base.md` cada hecho que la tabla propone informar: edad mínima de 16 años, formulario electrónico, correo y confirmación por correo, y duraciones de ocho, seis y cuatro semanas.
+- Se comprobó que la bitácora solo recibió líneas agregadas al final y que el diseño no quedó con la contradicción en la sección de alcance.
+
+## 2026-12-07 · Bitácora del equipo del 1 y 7 de diciembre
+
+### Pedido original
+
+> Hagamos la bitacora del martes pasado 1-dic y la de hoy 7-dic.
+> 1-dic:
+>
+> * organizacion de horarios de trabajo (decidimos dedicarle full-time la semana del 7 al 11-dic en la medida que nos podamos tomar tiempos libres de trabajo y responsabilidades extra).
+> * creamos un primer repositorio con el zip indicado en el momento por el portal del curso y añadimos colaboradores.
+> * comenzamos a esbozar un diseño preliminar del flujo de la aplicacion par acontinuar en la siguiente instancia
+>
+> 7-dic:
+>
+> * debido a un cambio en el zip file de starter del portal, y al no tener aun un gran avance, decidimos crear desde cero un repositorio y subir los nuevos archivos. configuramos colaboradores y clonamos cada uno en su terminal.
+> * creamos rama development para avanzar allí todo el desarrollo sin chocar con main (rama producción) y decidimos crear ramas con los desarrollos específicos que cada uno vaya llevando, previo a subir a development.
+> * Creamos files Agents.md, bitacoraIA.md y bitacora.md como agente de cabecera del proyecto que principalmente nos ayude a redactar decisiones y avances de código pequeños con explicaciones, considerando los requerimientos del proyecto en todo momento.
+> * Creamos file diseño.md con la primera versión del diesño del flujo del desarrollo.
+> * Acordamos aprovechar la instancia presencial de mañana para organizar y dividir el trabajo de los próximos 3 días en principio, y la frecuencia de reuniones de actualizacion de avances.
+>
+> Dame tu version del registro de bitacora.md asi la revisamos antes de crear el registro en el file
+
+### Indicaciones posteriores
+
+> falta Eliza Curbelo como integrante
+
+> no repitas creamos di creamos: y luego bullets
+
+> dale
+
+> Sí
+
+### Cambios realizados
+
+- Se creó `docs/bitacora.md` con la estructura de `plantillas/bitacora.md`: integrantes y acuerdos, y las entradas del 1 y del 7 de diciembre. El usuario revisó la propuesta y confirmó antes de crear el archivo.
+- Además de lo dictado por el usuario, la IA propuso en la entrada del 7 de diciembre las referencias a commits, las decisiones de diseño, el uso de IA y su verificación, y el material corregido, tomados del repositorio y de esta bitácora.
+- Se agregó a Eliza Curbelo como integrante y se la incluyó como participante en ambas fechas. Los elementos creados el 7 de diciembre se agruparon bajo «Creamos:».
+- Se agregó esta entrada al final de `docs/bitacoraIA.md`.
+
+### Mensaje del commit
+
+`docs: registrar la bitácora del 1 y 7 de diciembre`
+
+### Verificaciones realizadas
+
+- Se comprobó que `docs/bitacora.md` no existía antes de crearlo.
+- Se comprobó que `docs/bitacoraIA.md` solo recibió líneas agregadas al final.
