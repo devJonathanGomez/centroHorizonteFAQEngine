@@ -52,3 +52,35 @@ PLEASE IMPLEMENT THIS PLAN:
 
 - Se comprobó que los únicos archivos nuevos eran `AGENTS.md` y `docs/bitacoraIA.md` y que Git no mostraba cambios en archivos ya versionados.
 - Se validaron la codificación UTF-8, los saltos de línea finales y los destinos de los enlaces. La revisión del contenido y la búsqueda de patrones habituales no detectaron credenciales.
+
+## 2026-12-07 · Documento de diseño del flujo
+
+### Pedido original
+
+> tomando como referencia el excalidraw que generaste, produce el docs/diseño.md de diseño de flujo requerido en el proyecto. Lee las especificaciones necesarias yhacenos las consultas que creas pertinentes para optimizar el resultado
+
+### Respuestas del usuario a las consultas previas
+
+- Persistencia: un único `state.json`, sin SQLite ni archivo final aparte.
+- Nodo de n8n: Basic LLM Chain con salida estructurada, no AI Agent.
+- Archivo y commit: `docs/diseno.md`, con commit y entrada de bitácora.
+- Organización del trabajo: dejar pendiente, porque el equipo aún no la definió.
+
+### Cambios realizados
+
+- Se creó `docs/diseno.md` a partir de `plantillas/diseno.md`, con sus cuatro secciones: problema y alcance, recorrido de una consulta, decisiones y organización del trabajo.
+- Alcance: se declararon el circuito (inbox, n8n, Gemini, estado) y los límites (sin contacto humano real, sin respuestas parciales, sin RAG, solo datos sintéticos en local).
+- Recorrido: dos diagramas Mermaid, uno para el procesador Python y otro para el subflujo de n8n, más tablas de responsabilidades por componente y de estados (`resolved`, `needs_review`, `error`) alineadas con `especificacion_tecnica.md`.
+- Decisiones: estado en un único `data/state.json` con escritura atómica y alternativa SQLite descartada; una sola llamada a Gemini y alternativas descartadas (dos pasos, AI Agent); base documental completa en el prompt; tratamiento de consultas con varias partes, con las consultas 009 a 012 como casos que condicionan el diseño; manejo de errores con validación en dos capas y tiempos de espera ordenados (60 s en n8n, 90 s en el cliente).
+- Organización del trabajo: se dejó pendiente la asignación de integrantes y la revisión cruzada, y se incluyó un orden previsto de iteraciones.
+- No se versionó la carpeta `Claude outputs/`, que contiene el `.excalidraw` usado como borrador y no forma parte de este objetivo.
+
+### Mensaje del commit
+
+`docs: definir el diseño del flujo de consultas`
+
+### Verificaciones realizadas
+
+- Se contrastó el contenido con `especificacion_tecnica.md` (contrato de seis campos, estados, política de derivación, persistencia en JSON), `criterios_evaluacion.md` (evidencias de diseño y decisiones) y `compose.yaml` (timeout de ejecución de 60 s y acceso de solo lectura a la base).
+- Se verificó contra `knowledge_base.md` y las consultas públicas que los casos 009 a 012 se describen según lo que la base publica. Los resultados esperados definitivos quedan para `docs/pruebas.md`.
+- No se ejecutó código ni se renderizaron los diagramas Mermaid; queda pendiente comprobar su visualización en el repositorio remoto.
