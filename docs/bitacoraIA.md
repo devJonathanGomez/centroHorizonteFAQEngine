@@ -84,3 +84,27 @@ PLEASE IMPLEMENT THIS PLAN:
 - Se contrastó el contenido con `especificacion_tecnica.md` (contrato de seis campos, estados, política de derivación, persistencia en JSON), `criterios_evaluacion.md` (evidencias de diseño y decisiones) y `compose.yaml` (timeout de ejecución de 60 s y acceso de solo lectura a la base).
 - Se verificó contra `knowledge_base.md` y las consultas públicas que los casos 009 a 012 se describen según lo que la base publica. Los resultados esperados definitivos quedan para `docs/pruebas.md`.
 - No se ejecutó código ni se renderizaron los diagramas Mermaid; queda pendiente comprobar su visualización en el repositorio remoto.
+
+## 2026-12-07 · Salida de las consultas con varias partes
+
+### Pedido original
+
+> en esta parte: Consultas con varias partes [...] estaria bueno colocar qué es lo que va en el output ya que nos interesa que se envíe al usuario la respuesta de lo que sí puede responder y que diga que se deriva sobre lo otro
+
+### Cambios realizados
+
+- En `docs/diseno.md`, la sección «Consultas con varias partes» ahora define el contenido de la salida. La consulta queda en `needs_review`, pero `reason` informa primero lo que sí se puede responder, luego qué parte se deriva a revisión humana y por último el motivo.
+- Se eligió `reason` y no `answer` porque `especificacion_tecnica.md` exige `answer = null` en `needs_review` y fija las seis propiedades del contrato. Se registraron como alternativas descartadas agregar un campo propio o completar `answer`, y se anotó que cambiar el contrato requiere acordarlo con el mentor.
+- Se agregó un ejemplo ilustrativo de `reason` para `consulta_009` y se amplió la tabla de las consultas 009 a 012 con las columnas «Se informa en reason», «Se deriva y por qué» y «Estado esperado». Se dejó constancia de que `sources` cubre las fuentes de la parte informada y las de la derivación, y de la consecuencia para las pruebas.
+- En «Problema y alcance» se corrigió la línea «No responde parcialmente», que contradecía este criterio. Ahora aclara que no se marca como `resolved` una consulta con una parte sin respaldo, pero que el motivo informa lo que sí puede responderse.
+- No se incluyó el cambio de `.gitignore` (línea `Claude outputs/`), que no corresponde a este objetivo.
+
+### Mensaje del commit
+
+`docs: definir la salida de las consultas con varias partes`
+
+### Verificaciones realizadas
+
+- Se contrastó con `especificacion_tecnica.md`: `answer` null y `reason` no vacío en `needs_review`, derivación del conjunto cuando una parte lo requiere y que no se exige responder parcialmente dentro de `answer`.
+- Se verificó contra `knowledge_base.md` cada hecho que la tabla propone informar: edad mínima de 16 años, formulario electrónico, correo y confirmación por correo, y duraciones de ocho, seis y cuatro semanas.
+- Se comprobó que la bitácora solo recibió líneas agregadas al final y que el diseño no quedó con la contradicción en la sección de alcance.

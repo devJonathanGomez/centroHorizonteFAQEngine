@@ -15,7 +15,7 @@ Qué cubre:
 Qué no cubre:
 
 - No contacta a ninguna persona. `needs_review` es una marca en el estado, no una notificación.
-- No responde parcialmente: si una parte de la consulta requiere revisión, se deriva el conjunto.
+- No marca como `resolved` una consulta con una parte sin respaldo: si alguna parte requiere revisión, se deriva el conjunto. El motivo de la derivación informa igualmente lo que sí se puede responder.
 - No usa recuperación por fragmentos (RAG) ni otras fuentes además de la base documental.
 - No procesa consultas en paralelo ni expone una interfaz para usuarios finales.
 - Trabaja solo con datos sintéticos y en local.
@@ -99,14 +99,35 @@ El workflow lee `knowledge_base.md` completo y lo incluye en el prompt. Son cinc
 
 ### Consultas con varias partes
 
-Si alguna parte requiere revisión, se deriva toda la consulta y `reason` explica cuál. Entre las consultas públicas, esto condiciona los casos siguientes. Los resultados esperados definitivos van en `docs/pruebas.md`, antes de ejecutar.
+Si alguna parte requiere revisión, la consulta queda en `needs_review`. Aun así, el mensaje que recibe la persona no se limita a avisar que se deriva: informa lo que sí se puede responder con la documentación e indica qué se deriva y por qué.
 
-| Consulta | Qué la hace interesante |
-|---|---|
-| `consulta_009` | La edad es resoluble (hay que tener al menos 16 años), pero la disponibilidad de cursos presenciales en enero de 2027 no está publicada: se espera `needs_review` |
-| `consulta_010` | La inscripción es resoluble, pero la base no publica información sobre cuotas: se espera `needs_review` |
-| `consulta_011` | Pregunta por actividad futura sin información publicada: se espera `needs_review` |
-| `consulta_012` | "El curso" es ambiguo porque hay tres con duraciones distintas: se espera `needs_review` |
+El contrato exige `answer = null` cuando el estado es `needs_review`, así que ese contenido va en `reason`. Gemini lo redacta con tres partes, en este orden:
+
+1. Lo que sí se puede informar, con hechos de la base. Se omite si no hay nada respondible.
+2. Qué parte se deriva a revisión humana.
+3. El motivo de la derivación.
+
+`sources` incluye las fuentes que respaldan la parte informada y las que justifican la derivación. Cuando la consulta tiene una sola parte y requiere revisión, `reason` contiene solo la derivación y su motivo.
+
+Ejemplo ilustrativo del contenido de `reason` para `consulta_009`:
+
+```text
+Con 17 años podés inscribirte: el requisito es tener al menos 16 años.
+Derivamos a revisión humana la consulta sobre cursos presenciales en enero de 2027.
+Motivo: la documentación no publica información sobre cursos presenciales ni fechas de inicio para ese mes.
+```
+
+- Alternativa considerada: agregar un campo propio (por ejemplo `partial_answer`) o completar `answer` cuando el estado es `needs_review`. La descartamos porque la especificación fija seis propiedades y pide `answer = null` en `needs_review`, por lo que Python rechazaría la respuesta. Si el equipo prefiere cambiar el contrato, hay que acordarlo antes con el mentor.
+- Consecuencia para las pruebas: además del estado, se verifica que los hechos incluidos en `reason` estén respaldados por la base y que la parte derivada se nombre de forma explícita.
+
+Lo que se espera para las consultas públicas con este caso. Los resultados definitivos van en `docs/pruebas.md`, antes de ejecutar.
+
+| Consulta | Se informa en `reason` | Se deriva y por qué | Estado esperado |
+|---|---|---|---|
+| `consulta_009` | Con 17 años se puede inscribir: el mínimo es 16 | Cursos presenciales en enero de 2027: no hay información ni fechas publicadas | `needs_review` |
+| `consulta_010` | La inscripción es por formulario electrónico, con 16 años mínimos y un correo, y se confirma por correo | Pago en cuotas: no hay información publicada | `needs_review` |
+| `consulta_011` | Nada respondible | Cursos presenciales en enero de 2027: sin información publicada, lo que no confirma que no vayan a existir | `needs_review` |
+| `consulta_012` | Las duraciones de los tres cursos: ocho, seis y cuatro semanas | La consulta es ambigua: se pide aclarar a qué curso se refiere | `needs_review` |
 
 ### Errores
 
