@@ -55,8 +55,11 @@
     - Eliza: workflow en n8n local, desde el webhook que recibe a Python hasta el envío del JSON de respuesta.
     - Diego: lectura y validación de la respuesta, captura de errores, escritura del resultado en JSON y disparo de la siguiente ejecución.
   - Hacer una reunión diaria para seguir el avance de cada tramo.
+  - Incorporar procesamiento por lotes, para que la solución escale si cargamos una cantidad de consultas muy superior a la de las pruebas.
 - **Dificultades y cómo se investigaron:** algunos no teníamos Docker iniciado o instalado. Hicimos las instalaciones o ejecuciones que faltaban y terminamos la configuración.
+- **Uso de IA o ayuda externa y cómo se verificó:** conversamos con los mentores del proyecto, que nos aclararon dudas sobre el método de procesamiento de las consultas.
 - **Próximos pasos y responsables:**
+  - Definir cómo separar las consultas en lotes y cuántas incluir en cada uno (equipo).
   - Jueves 10-dic: fecha estimada para terminar el desarrollo de cada tramo (cada responsable).
   - Viernes 11 y sábado 12-dic: pruebas y ajustes (equipo).
   - Domingo 13-dic: preparación de la presentación y la demo (equipo).

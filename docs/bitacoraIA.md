@@ -199,3 +199,28 @@ PLEASE IMPLEMENT THIS PLAN:
 - Se comprobó que la rama `bitacora1208` incluía el merge de `BitacoraYDiseno` antes de editar.
 - Se comprobó que `docs/bitacoraIA.md` solo recibió líneas agregadas al final.
 - La configuración de Docker, n8n y Gemini se registra según lo informado por el usuario; la IA no la ejecutó ni la comprobó.
+
+## 2026-12-08 · Procesamiento por lotes en la bitácora del equipo
+
+### Pedido original
+
+> Debemos agregar un registro de hoy en la bitacora.md en la misma rama bitacora1208:
+>
+> * Conversamos con los mentores del proyecto y nos aclararon dudas sobre el método de procesamiento de preguntas. Optamos por incorporar un procesamiento por lotes, y vamos a buscar un formato de separación por determinada cantidad de preguntas, para que sea escalable si cargamos un número muy superior a las pruebas.
+>
+> Dejemos mejorada la redacción deeste registro en la bitácora y haz el commit a la misma rama
+
+### Cambios realizados
+
+- En la entrada del 8 de diciembre de `docs/bitacora.md` se agregaron la decisión de procesar por lotes y su motivo, la consulta a los mentores como ayuda externa y la definición de los lotes como próximo paso.
+- No se modificó `docs/diseno.md`, que todavía no describe el procesamiento por lotes.
+- Se agregó esta entrada al final de `docs/bitacoraIA.md`.
+
+### Mensaje del commit
+
+`docs: registrar la decisión de procesar por lotes`
+
+### Verificaciones realizadas
+
+- Se comprobó que `docs/bitacoraIA.md` solo recibió líneas agregadas al final.
+- La conversación con los mentores se registra según lo informado por el usuario.
