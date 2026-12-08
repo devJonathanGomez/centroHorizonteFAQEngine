@@ -155,3 +155,47 @@ PLEASE IMPLEMENT THIS PLAN:
 
 - Se comprobó que `docs/bitacora.md` no existía antes de crearlo.
 - Se comprobó que `docs/bitacoraIA.md` solo recibió líneas agregadas al final.
+
+## 2026-12-08 · Bitácora del equipo del 8 de diciembre
+
+### Pedido original
+
+> Te voy diciendo cosas para que vayas armando la bitácora de hoy, no escribas aun ningun archivo del proyecto, cuando lo terminemos ahi sí crearemos una rama específica de bitacora1208.
+>
+> * Configuraciones del compose para todos los integrantes para tener acceso al contenedor proporcionado.
+>    * Problemas: No disponíamos al momento del docker iniciado, o bien alguno no tenía instalado docker. Allí procedimos con las instalaciones o ejecuciones faltantes y terminamos de configurar.
+>    * Se verificaron que tengamos el file de kb en la ruta indicada en el docker.
+> * Configuramos las cuentas de n8n en localhost tal como indicaba la guía del proyecto.
+>    * seteamos la cuenta local de n8n
+>    * configuramos la gemini api key de ai studio de google para poder utilizar Gemini en el nodo Basic LLM Chain
+> * Separamos las tareas de desarrollo en 3 secciones paralelizables:
+>    * Lectura de file hasta llamada a n8n (Python) --> Jonathan
+>    * Workflow en n8n local desde webhook desde python hasta envío de json respuesta a python. --> Eliza
+>    * Lectura y validación de respuesta, captura de errores, escritura de respuesta en json y trigger de nueva ejecución. --> Diego
+> * Coordinamos reunion diaria de avances en cada tramo, con ETA jueves para pasar a pruebas y ajustes día viernes y sábado, y preparación de preparación y demo día domingo.
+>
+> No escribas archivos aun, solamente mostrame un borrador de cómo quedaría
+
+### Indicaciones posteriores
+
+> en la división de Jonathan podemos agregar un poquito más, debería ser algo como lectura del file, validación de iteraciones pendientes, creación de json file y llamada a workflow n8n local.
+
+> generemos la rama desde development, escribamos en el file de docs/bitacora.md y yo lo mando al repo de github para mergear
+
+> ya estoy parado en la rama que creé bitacora1208
+
+### Cambios realizados
+
+- En `docs/bitacora.md` se agregó la entrada del 8 de diciembre y se actualizó la línea «Responsabilidades iniciales» con la división acordada.
+- La IA redactó a partir de los puntos del usuario, interpretó «preparación de preparación y demo» como preparación de la presentación y la demo, y asumió la participación de los tres integrantes.
+- Se agregó esta entrada al final de `docs/bitacoraIA.md`.
+
+### Mensaje del commit
+
+`docs: registrar la bitácora del 8 de diciembre`
+
+### Verificaciones realizadas
+
+- Se comprobó que la rama `bitacora1208` incluía el merge de `BitacoraYDiseno` antes de editar.
+- Se comprobó que `docs/bitacoraIA.md` solo recibió líneas agregadas al final.
+- La configuración de Docker, n8n y Gemini se registra según lo informado por el usuario; la IA no la ejecutó ni la comprobó.

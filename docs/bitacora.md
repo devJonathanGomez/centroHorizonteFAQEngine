@@ -3,7 +3,7 @@
 ## Integrantes y acuerdos
 
 - Integrantes: Diego Arce, Eliza Curbelo, Jonathan Gomez
-- Responsabilidades iniciales: a definir en la instancia presencial del 8-dic.
+- Responsabilidades iniciales: Jonathan, lectura, control de pendientes, creación del JSON y llamada a n8n (Python); Eliza, workflow en n8n; Diego, validación, errores y persistencia de la respuesta.
 - Flujo de trabajo: `main` queda como rama de producción y el desarrollo se integra en `development`. Cada uno trabaja en ramas propias por desarrollo antes de subir a `development`.
 - Revisión entre pares: a definir.
 
@@ -38,3 +38,25 @@
 - **Uso de IA o ayuda externa y cómo se verificó:** usamos IA para redactar `AGENTS.md` y el diseño. El diseño se contrastó con la especificación técnica, los criterios de evaluación y la base de conocimiento. El detalle está en `docs/bitacoraIA.md`.
 - **Material generado que se corrigió o descartó y motivo:** se corrigió la línea "No responde parcialmente" del diseño porque contradecía el criterio para consultas con varias partes.
 - **Próximos pasos y responsables:** en la instancia presencial del 8-dic, organizar y dividir el trabajo de los próximos 3 días y definir la frecuencia de las reuniones de avance (equipo).
+
+### 8 de diciembre de 2026
+
+- **Fecha y participantes:** 8-dic. Diego Arce, Eliza Curbelo, Jonathan Gomez.
+- **Propósito de la sesión:** dejar el entorno funcionando para los tres y dividir el desarrollo.
+- **Cambios realizados y evidencia asociada:**
+  - Configuramos:
+    - El compose en los equipos de todos para acceder al contenedor proporcionado.
+    - La cuenta local de n8n en localhost, siguiendo la guía del proyecto.
+    - La API key de Gemini (Google AI Studio) para usar Gemini en el nodo Basic LLM Chain.
+  - Verificamos que el archivo de la base de conocimiento estuviera en la ruta indicada en Docker.
+- **Decisiones y motivos:**
+  - Dividir el desarrollo en tres partes para avanzar en paralelo:
+    - Jonathan: lectura del archivo, validación de iteraciones pendientes, creación del archivo JSON y llamada al workflow local de n8n (Python).
+    - Eliza: workflow en n8n local, desde el webhook que recibe a Python hasta el envío del JSON de respuesta.
+    - Diego: lectura y validación de la respuesta, captura de errores, escritura del resultado en JSON y disparo de la siguiente ejecución.
+  - Hacer una reunión diaria para seguir el avance de cada tramo.
+- **Dificultades y cómo se investigaron:** algunos no teníamos Docker iniciado o instalado. Hicimos las instalaciones o ejecuciones que faltaban y terminamos la configuración.
+- **Próximos pasos y responsables:**
+  - Jueves 10-dic: fecha estimada para terminar el desarrollo de cada tramo (cada responsable).
+  - Viernes 11 y sábado 12-dic: pruebas y ajustes (equipo).
+  - Domingo 13-dic: preparación de la presentación y la demo (equipo).
