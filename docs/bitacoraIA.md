@@ -276,3 +276,33 @@ PLEASE IMPLEMENT THIS PLAN:
 - Con un estado precargado, se omitieron `resolved` y `needs_review` y se incluyó `error` en un nuevo envío. Los registros previos se conservaron. Un fallo de conexión simulado produjo un solo intento. Un estado inválido se conservó intacto y produjo cero llamadas.
 - Se probó la ejecución de `processor.py` desde otro directorio con un inbox vacío. Creó el estado inicial y pudo iniciarse nuevamente con la configuración anterior. Se verificó que los tamaños inválidos se rechazan y que Git ignora `config.json` y `data/state.json`.
 - Quedó pendiente la prueba con el workflow real de n8n y la revisión de las respuestas de Gemini.
+
+## 2026-12-09 · Validación y guardado del estado (Diego)
+
+### Resumen
+
+Se integró la parte de validación, errores y persistencia sobre el envío por lotes de Jonathan. Con asistencia de IA se diseñó y escribió el código, que Diego revisó y decidió. No se registran los prompts, solo este resumen.
+
+- `errores.py`: define `ErrorContrato`, que guarda la lista de problemas encontrados, y `ErrorEstadoCorrupto`.
+- `validador.py`: `ValidadorContrato.validar` comprueba un resultado (seis campos, valores permitidos, id igual al enviado y coherencia entre `status`, `answer`, `reason` y `sources`). `validar_lote` aplica esa validación a cada elemento de `{"results": [...]}`. Un elemento inválido, faltante o repetido solo afecta a su id. Una envoltura inválida afecta a todo el lote.
+- `guardar_estado.py`: `GuardarEstado` carga y guarda `data/state.json` con escritura atómica (archivo temporal y reemplazo). No reenvía `resolved` ni `needs_review`, reintenta los `error` y cuenta los intentos. Si el archivo está corrupto, informa y no lo sobrescribe.
+- `processor.py`: se completó el punto de integración que dejó Jonathan. Una consulta vacía o ilegible se registra como `error` sin enviarla. Si falla la llamada a n8n, todo el lote queda en `error`. Si la respuesta es válida, cada consulta se guarda por separado. Al final se imprime un resumen. El programa devuelve 1 si la configuración o el estado impiden arrancar.
+- `estado.py` de Jonathan queda sin uso, porque `GuardarEstado` cubre su función. Está pendiente decidir con él si se elimina.
+
+### Decisiones
+
+- Se rechazan las propiedades de más en la respuesta, no solo las que faltan.
+- Una consulta `fuera_de_alcance` no puede quedar `resolved`.
+- Cada consulta se guarda en disco apenas se registra, para conservar el avance si el programa se corta.
+- Mejora pendiente: guardar el lote completo en una sola escritura, con la contrapartida de perder el avance parcial si hay un corte.
+
+### Mensaje del commit
+
+`feat: validar las respuestas por lote y guardar el estado`
+
+### Verificaciones realizadas
+
+- 36 pruebas unitarias del validador y del guardado del estado, ejecutadas en una copia temporal con Python 3.10. Todas pasan. Esas pruebas se agregan al repositorio en el commit siguiente.
+- Cinco ejecuciones de `processor.py` contra un servidor local que simula n8n: respuesta con resultados mezclados, n8n caído, envoltura inválida, recuperación de los errores y una ejecución sin consultas pendientes. Los estados quedaron como se esperaba y la última ejecución no envió nada.
+- Con un `state.json` corrupto, el programa terminó con código 1 y el archivo quedó idéntico.
+- Pendiente: probar con Python 3.11 o posterior, con el workflow real de Eliza y con las respuestas reales de Gemini.
