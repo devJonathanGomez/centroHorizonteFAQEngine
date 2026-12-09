@@ -224,3 +224,55 @@ PLEASE IMPLEMENT THIS PLAN:
 
 - Se comprobó que `docs/bitacoraIA.md` solo recibió líneas agregadas al final.
 - La conversación con los mentores se registra según lo informado por el usuario.
+
+## 2026-12-09 · Envío de consultas pendientes por lotes
+
+### Pedido original
+
+> Desarrollen el programa que leerá las consultas, las enviará a n8n y conservará sus resultados entre ejecuciones.\
+> \
+> Instrucciones:\
+> Creen processor.py como punto de entrada y documenten en el README.md cómo ejecutarlo.\
+> Lean la configuración y los archivos .txt de inbox/. Utilicen el nombre del archivo sin extensión como identificador de cada consulta.\
+> Envíen las consultas mediante la función call_n8n proporcionada en http_client.py.\
+> Validen la estructura de las respuestas según el contrato JSON del proyecto: campos obligatorios, tipos, valores permitidos, coincidencia del identificador y coherencia entre status, answer, reason y sources.\
+> Mantengan un diccionario de estados indexado por identificador y guárdenlo como JSON:\
+> Si existe un archivo de estado, carguen su contenido.\
+> Si todavía no existe, comiencen con un diccionario vacío.\
+> Las consultas con estado resolved o needs_review no deben volver a enviarse.\
+> Las consultas con estado error deben poder reintentarse en una ejecución posterior.\
+> \
+> Resultado esperado:\
+> El programa procesa las consultas pendientes y persiste sus resultados. Al ejecutarlo nuevamente con el mismo inbox, omite las consultas finalizadas y permite reintentar las que quedaron en error, sin realizar reintentos indefinidos.\
+> La validación de Python comprueba el contrato de respuesta. La fundamentación de las respuestas de Gemini se revisará durante las pruebas del equipo.\\\
+> \
+> aydame a crear processor.py (solo al parte de Jonathan) explicandome cada funcion y metodo usado paso a paso, usa python en un nivel basico y poco de intermedio, modulariza funciones auxiliares y crea los .py correspondientes para dejas solo el flujo principal/osquertacion en processor.py, ten en cuanta que todavia no existe el flujo de n8n para hacer prueas, no asumas nada, preguntame por informacion o desiciones faltantes
+
+### Aclaraciones del usuario
+
+> Mostrar el JSON en consola y dejar el punto de integración para Diego
+>
+> recorrer todos los pendientes y enviar lotes (cantidad de items configurable) a n8n para que los procese
+>
+> Enviar {"queries": [...]} y recibir {"results": [...]}
+>
+> 5 consultas por POST
+
+### Cambios realizados
+
+- `processor.py` coordina la ejecución. Usa el nombre sin extensión como identificador, selecciona pendientes, hace un POST por lote mediante `call_n8n` y muestra la respuesta JSON en consola. El punto para integrar la validación y el guardado de resultados está después de la llamada.
+- `configuracion.py` lee los campos del JSON local y comprueba que `batch_size` sea un entero positivo. `config.example.json` muestra el valor de cinco consultas. Ese valor también se usa cuando una configuración anterior carece del campo.
+- `consultas.py` enumera los `.txt` en orden por nombre, lee el contenido en UTF-8 y entrega grupos consecutivos con un último lote parcial cuando corresponde.
+- `estado.py` carga el estado existente o crea el archivo con `{}` usando apertura exclusiva. Comprueba que el estado sea un diccionario con registros que tengan un `status` conocido. Selecciona las consultas nuevas y las que quedaron en `error`. Un estado inválido detiene el envío y conserva el archivo para revisión.
+- `README.md` documenta la configuración, el comando de ejecución y el formato `queries` y `results` acordado para los lotes. La validación de las respuestas y el registro de resultados y errores del Webhook quedan para la integración de Diego.
+
+### Mensaje del commit
+
+`feat: enviar consultas pendientes a n8n por lotes`
+
+### Verificaciones realizadas
+
+- Con Python 3.12 y archivos sintéticos en directorios temporales, se simuló la respuesta HTTP sin abrir una conexión. El cliente hizo cuatro POST para siete consultas con un máximo de dos por lote. Se verificaron el método, la URL, el cuerpo JSON, el texto UTF-8 y la impresión de `results`.
+- Con un estado precargado, se omitieron `resolved` y `needs_review` y se incluyó `error` en un nuevo envío. Los registros previos se conservaron. Un fallo de conexión simulado produjo un solo intento. Un estado inválido se conservó intacto y produjo cero llamadas.
+- Se probó la ejecución de `processor.py` desde otro directorio con un inbox vacío. Creó el estado inicial y pudo iniciarse nuevamente con la configuración anterior. Se verificó que los tamaños inválidos se rechazan y que Git ignora `config.json` y `data/state.json`.
+- Quedó pendiente la prueba con el workflow real de n8n y la revisión de las respuestas de Gemini.
