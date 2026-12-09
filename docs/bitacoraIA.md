@@ -306,3 +306,22 @@ Se integró la parte de validación, errores y persistencia sobre el envío por 
 - Cinco ejecuciones de `processor.py` contra un servidor local que simula n8n: respuesta con resultados mezclados, n8n caído, envoltura inválida, recuperación de los errores y una ejecución sin consultas pendientes. Los estados quedaron como se esperaba y la última ejecución no envió nada.
 - Con un `state.json` corrupto, el programa terminó con código 1 y el archivo quedó idéntico.
 - Pendiente: probar con Python 3.11 o posterior, con el workflow real de Eliza y con las respuestas reales de Gemini.
+
+## 2026-12-09 · Pruebas unitarias del validador y del guardado (Diego)
+
+### Resumen
+
+Se agregaron las pruebas unitarias de los módulos del commit anterior, escritas con asistencia de IA y revisadas por Diego. No se registran los prompts, solo este resumen.
+
+- `test_validador.py` (26 pruebas): contrato de las seis propiedades, valores permitidos, coherencia entre `status`, `answer`, `reason` y `sources`, y la validación por lote (envoltura inválida, id faltante, repetido o desconocido).
+- `test_guardar_estado.py` (10 pruebas): persistencia en disco, consultas finalizadas que no se reenvían, reintento de los `error` con conteo de intentos, estado corrupto que no se sobrescribe y corte durante la escritura.
+- Se ejecutan desde la raíz con `python -m unittest`.
+
+### Mensaje del commit
+
+`test: agregar pruebas unitarias del validador y del guardado del estado`
+
+### Verificaciones realizadas
+
+- Las 36 pruebas pasan desde la raíz del repositorio con Python 3.10.
+- Pendiente: ejecutarlas con Python 3.11 o posterior y documentar los casos y resultados esperados en `docs/pruebas.md`.
