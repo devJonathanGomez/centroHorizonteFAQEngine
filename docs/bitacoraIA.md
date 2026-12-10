@@ -536,3 +536,31 @@ La IA se usó para revisar validaciones y anticipar errores, más que para gener
 - Los cuatro enlaces relativos de `AGENTS.md` apuntan a archivos existentes.
 - El diff de `AGENTS.md` cambia solo la línea 3; el de `docs/bitacoraIA.md` solo agrega líneas al final.
 - Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · Registro de pruebas (docs/pruebas.md)
+
+Autor: Diego Arce, con asistencia de IA. Diego revisó los resultados esperados y los obtenidos.
+
+### Pedido original
+
+> mientras en otro hilo hagamos el pruebas.md teniendo como referencia lo que dice https://utec.hbtn.io/projects/4263?task_index=5, y todas las pruebas que fuimos creando y ejecutando en los hilos
+
+> bien, ahora puedes leer de nuevo la rama development que ya tiene las rutas corregidas, y realiza las pruebas que estén faltando para replantear el documento de pruebas
+
+### Cambios realizados
+
+- `docs/pruebas.md` (nuevo): registro de pruebas con el entorno, el procedimiento para repetirlas, los casos con el resultado esperado antes de ejecutar y el observado, la comparación de las mejoras y las limitaciones.
+  - Pruebas sobre `development` (`5b48f3a`): 37 pruebas unitarias OK y 12 consultas públicas con 8 `resolved`, 4 `needs_review` y 0 `error`.
+  - Casos propios 013 a 016: fuera de alcance, inyección de instrucciones, consulta ambigua y gestión humana. La 015 («¿Cuánto cuesta?») falla porque queda `resolved` cuando se esperaba `needs_review`. Se registra como caso fallido; el ajuste del prompt se trabaja en una rama aparte.
+  - Comprobaciones técnicas: consulta vacía, persistencia entre ejecuciones, respuestas que incumplen el contrato (por elemento y en la envoltura), estado corrupto, fallo de conexión con n8n y su recuperación, corte a mitad de escritura y el HTTP 500 real del workflow.
+  - Comparación de las corridas 1 a 4 de las 12 consultas públicas: sin auto-fix (6/1/5), con auto-fix (9/3/0), con el prompt que separa negación de ausencia de información (8/4/0) y la repetición sobre `development` (8/4/0).
+- `docs/bitacoraIA.md`: esta entrada.
+
+### Mensaje del commit
+
+`docs: registrar pruebas y comparación antes/después`
+
+### Verificaciones realizadas
+
+- Se comprobó la suma sha256 de `docs/pruebas.md` contra la del documento revisado (`0eb17b1c…`).
+- Se revisó el diff preparado: solo agrega `docs/pruebas.md` y esta entrada al final de la bitácora.
