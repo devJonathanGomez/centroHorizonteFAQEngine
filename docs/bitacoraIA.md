@@ -485,3 +485,32 @@ La IA se usó para revisar validaciones y anticipar errores, más que para gener
 - `git status` muestra los cuatro archivos como renombrados al 100 %.
 - `git grep` de los cuatro nombres y una comprobación de los enlaces relativos de los archivos movidos y de `AGENTS.md` identificaron los enlaces rotos listados arriba.
 - Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · README de la solución
+
+### Pedido original
+
+> ya tenemos la estructura de carpetas del repositorio en la rama development hagamos una rama de doc: readme.md pruebas.md y orden de files. En esta rama vamos a tener el commit por este docu de readme [...] El readme este nuevo queda en la raiz del repo como estaba este que movemos, y luego te agrego desde otro hilo el doc de pruebas.
+
+### Cambios realizados
+
+- `README.md` nuevo en la raíz, basado en el borrador revisado en el hilo: qué hace y qué no hace el sistema, arquitectura (diagrama Mermaid y tabla de responsabilidades), estructura del repositorio, requisitos, instalación, uso, formato de entrada y salida, archivo de estado, manejo de errores, pruebas, uso responsable de IA, limitaciones y enlaces a la documentación.
+- Se completaron los datos que el borrador dejaba marcados para verificar en el código:
+  - `centro_horizonte/estado.py`: define `cargar_o_crear_estado` y `es_pendiente`, pero `git grep` muestra que ningún módulo lo importa. Se lo describe como versión anterior sin uso por ahora, reemplazada por `guardar_estado.py`.
+  - `config.json`: `processor.py` lo busca en `RUTA_CONFIGURACION = Path(__file__).resolve().parent.parent / "config.json"`, es decir en la raíz del repositorio, y resuelve `inbox_dir` y `state_file` desde esa carpeta. Los comandos `cp` y `Copy-Item` en la raíz quedaron como estaban.
+  - Comando de ejecución: `python3 -m centro_horizonte.processor` (macOS/Linux) y `python -m centro_horizonte.processor` (Windows). Se aclaró que `python centro_horizonte/processor.py` falla por las importaciones relativas.
+  - Pruebas: `python3 -m unittest -v` / `python -m unittest -v`, con la cantidad de pruebas y lo que cubre `test_arranque.py`.
+- La tabla de estructura y el diagrama coinciden con el árbol de `feature/docs`; no hubo que corregirlos.
+- Quedan dos enlaces a archivos que todavía no existen: `docs/pruebas.md` (llega desde otro hilo) y `presentacion/README.md`.
+
+### Mensaje del commit
+
+`docs: agregar README de la solución`
+
+### Verificaciones realizadas
+
+- `python3 -m unittest -v` y `python3 -m unittest discover -s tests -v` con Python 3.15.2: `Ran 37 tests ... OK` en ambos casos.
+- `python3 centro_horizonte/processor.py` termina con `ImportError: attempted relative import with no known parent package`, lo que confirma que hay que ejecutarlo como módulo.
+- Se ejecutó `python3 -m centro_horizonte.processor` sin n8n en una copia temporal fuera del repositorio, con una consulta sintética y un Webhook inaccesible: `Resumen: 0 resolved, 0 needs_review, 1 error.`, y el estado registró el error de conexión rechazada. No se crearon archivos en el repositorio.
+- `grep` confirmó que no queda ningún marcador `{{VERIFICAR` en `README.md`. Los enlaces relativos apuntan a archivos existentes, salvo los dos pendientes indicados arriba.
+- Se revisó `git diff --cached --stat` antes del commit.
