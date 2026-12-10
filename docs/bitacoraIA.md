@@ -645,3 +645,30 @@ En la corrida del 10 de diciembre sobre `development` (`5b48f3a`), `consulta_015
 - Se importó en el n8n local una copia del workflow modificado, con otro nombre y el path de webhook `consultas-fix015`, sin tocar el workflow publicado con el path `consultas`. Se ejecutó `python3 -m centro_horizonte.processor` una vez, desde un estado vacío, con las consultas 001 a 016 (4 lotes).
 - Resultado: 9 `resolved`, 7 `needs_review`, 0 `error`. Antes del cambio, `consulta_015` salía `resolved`; después sale `needs_review` en `cursos`, informa que Programación Inicial es gratuito y pide aclarar el curso. `consulta_012` sigue en `needs_review` e informa la duración de los tres cursos. 001 a 008 y 014 («gratuito») quedan `resolved`; 009 a 011, 013 (`fuera_de_alcance`) y 016 quedan `needs_review`.
 - Al terminar, la copia de prueba se despublicó (su webhook responde 404) y el workflow original sigue activo con el path `consultas`.
+
+## 2026-12-10 · Carpeta de la presentación
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> podemos armar el docs/presentaciones en una rama nueva y luego subir a development?
+
+### Cambios realizados
+
+- `presentacion/presentacion_ch_faq.html`: la presentación del proyecto, en un solo archivo HTML que funciona sin conexión.
+- `presentacion/README.md`: explica cómo abrir la presentación y sus atajos de teclado, y el guion de la demo: una consulta resuelta, una consulta derivada y un fallo técnico con su recuperación, hechos en un clon aparte del repositorio, con un plan B.
+- La carpeta es `presentacion/`, en la raíz, y no `docs/presentaciones`, porque la consigna de la tarea 6 pide `presentacion/README.md`. El README principal ya enlazaba a esa ruta y no se modificó.
+- El trabajo se hizo en la rama `feature/presentacion`, creada desde `origin/development`.
+
+### Mensaje del commit
+
+`docs: agregar la presentación y el guion de la demo`
+
+### Verificaciones realizadas
+
+- sha256 de `presentacion/presentacion_ch_faq.html` y `presentacion/README.md` coinciden con los valores esperados.
+- Los links relativos del README de la presentación (`../README.md` y `../docs/pruebas.md`) apuntan a archivos existentes.
+- Los archivos nuevos no contienen claves, tokens ni credenciales.
+- El README principal documenta `cp config.example.json config.json` y `python -m centro_horizonte.processor`, igual que el guion de la demo.
+- `python3 -m unittest`: todas las pruebas pasan.

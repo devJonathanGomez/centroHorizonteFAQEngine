@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro Horizonte FAQ Engine</title>
+<style>
+:root{
+  --bg:#07080f; --bg2:#0e1020; --panel:rgba(255,255,255,.04); --panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
+  --tx:#eef0fa; --mut:#a2a7c4; --dim:#666c8e;
+  --a1:#7b7cff; --a2:#b08cff; --a3:#5ee6d0;
+  --ok:#5ee6d0; --rev:#f4c46a; --err:#f2879b;
+  --b1:rgba(110,100,255,.32); --b2:rgba(60,210,190,.18); --b3:rgba(176,120,255,.22);
+  --code:#0b0d1c; --grid:rgba(255,255,255,.035);
+}
+body.light{
+  --bg:#f5f6fb; --bg2:#ffffff; --panel:rgba(255,255,255,.72); --panel2:rgba(255,255,255,.9);
+  --line:rgba(25,28,70,.09); --line2:rgba(25,28,70,.18);
+  --tx:#14172e; --mut:#545a7c; --dim:#8d92ad;
+  --a1:#5456e8; --a2:#8559dc; --a3:#0c9c88;
+  --ok:#0c9c88; --rev:#b57d12; --err:#cc4462;
+  --b1:rgba(99,102,241,.16); --b2:rgba(20,184,166,.12); --b3:rgba(139,92,246,.12);
+  --code:#f0f1fa; --grid:rgba(20,24,70,.045);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:"Inter","SF Pro Display",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;transition:background .5s,color .5s;cursor:default}
+.mono,code{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace}
+
+/* ---------- fondo vivo ---------- */
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.9;will-change:transform}
+.blob.b1{width:52vw;height:52vw;left:-12vw;top:-18vw;background:var(--b1);animation:drift1 22s ease-in-out infinite}
+.blob.b2{width:44vw;height:44vw;right:-12vw;bottom:-16vw;background:var(--b2);animation:drift2 26s ease-in-out infinite}
+.blob.b3{width:30vw;height:30vw;right:18vw;top:-10vw;background:var(--b3);animation:drift3 30s ease-in-out infinite}
+@keyframes drift1{50%{transform:translate(9vw,7vh) scale(1.08)}}
+@keyframes drift2{50%{transform:translate(-8vw,-9vh) scale(1.12)}}
+@keyframes drift3{50%{transform:translate(-12vw,12vh) scale(.92)}}
+.grid{position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.noise{position:fixed;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.spot{position:fixed;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(140,140,255,.07),transparent 60%)}
+body.light .spot{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(99,102,241,.06),transparent 60%)}
+
+/* ---------- escenario ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:0 0 auto}
+.slide{position:absolute;inset:0;padding:70px 88px 78px;display:flex;flex-direction:column;
+  opacity:0;filter:blur(8px);transform:scale(1.02);pointer-events:none;transition:opacity .6s ease,filter .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.slide.active{opacity:1;filter:none;transform:none;pointer-events:auto}
+
+/* entradas escalonadas */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 1ms + 150ms)}
+.slide.active .rv{opacity:1;transform:none}
+
+.sec{display:flex;align-items:center;gap:14px;font-size:13.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:18px}
+.sec .n{font-family:"JetBrains Mono",Menlo,monospace;color:var(--a3);letter-spacing:.05em}
+.sec .bar{width:36px;height:1px;background:var(--line2)}
+h1{font-size:88px;line-height:.98;font-weight:780;letter-spacing:-.035em}
+h2{font-size:52px;line-height:1.04;font-weight:740;letter-spacing:-.028em}
+.grad{background:linear-gradient(100deg,var(--a1),var(--a2) 45%,var(--a3) 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{0%{background-position:0% 0}50%{background-position:100% 0}100%{background-position:0% 0}}
+.mut{color:var(--mut)} .dim{color:var(--dim)} .ok{color:var(--ok)} .rev{color:var(--rev)} .err{color:var(--err)}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.glow-border{position:relative}
+.glow-border:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--ang,0deg),transparent 0 70%,var(--a1) 80%,var(--a3) 88%,transparent 95%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}
+.ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 1 portada ---------- */
+.cover{justify-content:center}
+.cover .orb{position:absolute;right:70px;top:110px;width:440px;height:440px}
+.orb .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line2)}
+.orb .ring.r2{inset:60px;border-style:dashed;animation:rot 40s linear infinite}
+.orb .ring.r3{inset:130px;border-color:transparent;background:radial-gradient(circle at 35% 30%,var(--a2),var(--a1) 45%,transparent 72%);filter:blur(2px);opacity:.85;animation:breath 6s ease-in-out infinite}
+.orb .sat{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;box-shadow:0 0 18px currentColor}
+.orb .s1{color:var(--ok);background:var(--ok);animation:orbit 9s linear infinite}
+.orb .s2{color:var(--rev);background:var(--rev);animation:orbit 13s linear infinite reverse}
+.orb .s3{color:var(--a2);background:var(--a2);animation:orbit2 17s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes breath{50%{transform:scale(1.07);opacity:1}}
+@keyframes orbit{from{transform:rotate(0) translateX(220px)}to{transform:rotate(360deg) translateX(220px)}}
+@keyframes orbit2{from{transform:rotate(120deg) translateX(160px)}to{transform:rotate(480deg) translateX(160px)}}
+.cover .tag{font-size:28px;color:var(--mut);margin-top:28px;line-height:1.35;max-width:640px}
+.names{display:flex;gap:34px;margin-top:70px;font-size:19px;font-weight:560}
+.names span{position:relative;padding-left:18px}
+.names span:before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:2px;background:linear-gradient(135deg,var(--a1),var(--a3))}
+.meta-line{position:absolute;left:88px;bottom:48px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- 2 problema ---------- */
+.prob{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;height:100%}
+.prob h2{font-size:44px}
+.prob .lead{font-size:24px;line-height:1.5;color:var(--mut);margin-top:26px}
+.prob .lead b{color:var(--tx);font-weight:620}
+.inbox{display:flex;flex-direction:column;gap:16px}
+.q{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-radius:18px}
+.q .txt{font-size:19px;line-height:1.35}
+.q .txt small{display:block;font-size:12.5px;color:var(--dim);font-family:"JetBrains Mono",Menlo,monospace;margin-bottom:4px;letter-spacing:.04em}
+.tagc{flex:0 0 auto;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid currentColor;opacity:0;transform:scale(.6) rotate(-6deg);transition:all .5s cubic-bezier(.3,1.6,.5,1)}
+.slide.active .tagc{opacity:1;transform:none;transition-delay:calc(var(--d) * 1ms + 700ms)}
+.tagc.ok{background:rgba(94,230,208,.08)} .tagc.rev{background:rgba(244,196,106,.08)}
+.goals{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.goal{display:flex;align-items:center;gap:10px;font-size:15.5px;padding:10px 16px;border-radius:999px;color:var(--tx)}
+.goal .ico{width:18px;height:18px;color:var(--a3)}
+
+/* ---------- 3 arquitectura ---------- */
+.arch{display:flex;align-items:center;margin-top:30px}
+.zone{flex:1;padding:16px 14px;border-radius:18px;display:flex;align-items:center;gap:11px;min-width:0}
+.zone .ico{width:26px;height:26px;color:var(--a3);flex:0 0 auto}
+.zone b{font-size:17px;display:block;white-space:nowrap}
+.zone span{font-size:13px;color:var(--mut);line-height:1.3;display:block}
+.wire{flex:0 0 40px;height:2px;position:relative;background:var(--line2);overflow:visible}
+.wire i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--a3);box-shadow:0 0 12px var(--a3);animation:flow 1.8s linear infinite}
+.wire i:nth-child(2){animation-delay:.9s;background:var(--a2);box-shadow:0 0 12px var(--a2)}
+@keyframes flow{from{left:-4px;opacity:0}15%{opacity:1}85%{opacity:1}to{left:36px;opacity:0}}
+.canvas{margin-top:26px;border-radius:22px;height:330px;position:relative;overflow:hidden;
+  background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:18px 18px}
+.canvas .lbl{position:absolute;left:20px;top:14px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.canvas svg.links{position:absolute;inset:0;width:100%;height:100%}
+.links path{fill:none;stroke:var(--line2);stroke-width:2}
+.links path.live{stroke:url(#lg);stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+.links path.sub{stroke-dasharray:3 5;stroke:var(--a2);opacity:.7;animation:dashb 1.6s ease-in-out infinite alternate}
+@keyframes dashb{from{stroke-dashoffset:0}to{stroke-dashoffset:-32}}
+.links path.tour{stroke:none}
+.tdot{fill:var(--a3);filter:drop-shadow(0 0 6px var(--a3))}
+.tdot2{fill:var(--a2);filter:drop-shadow(0 0 6px var(--a2))}
+.tdot-halo{fill:var(--a3);opacity:.18}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.nd{position:absolute;width:132px;text-align:center}
+.nd .box{width:64px;height:64px;margin:0 auto;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .3s}
+.nd:hover .box{transform:translateY(-3px)}
+.nd .box .ico{width:28px;height:28px;color:var(--tx)}
+.nd .t{font-size:13.5px;font-weight:620;margin-top:9px}
+.nd .s{font-size:11.5px;color:var(--dim);margin-top:2px}
+.nd.main .box{width:150px;border-radius:16px;border:1.5px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,linear-gradient(120deg,var(--a1),var(--a2),var(--a3)) border-box}
+.nd.main{width:170px}
+.nd.subn .box{width:52px;height:52px;border-radius:50%}
+.nd.subn .box .ico{width:22px;height:22px}
+.pulse-ring{position:absolute;inset:-6px;border-radius:20px;border:1px solid var(--a2);opacity:0;animation:pr 2.4s ease-out infinite}
+@keyframes pr{0%{opacity:.7;transform:scale(.95)}100%{opacity:0;transform:scale(1.15)}}
+.legend3{position:absolute;right:20px;top:12px;display:flex;gap:14px;font-size:12.5px;color:var(--mut)}
+.legend3 span{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bg-ok{background:var(--ok)} .bg-rev{background:var(--rev)} .bg-err{background:var(--err)}
+
+/* ---------- 4 pruebas ---------- */
+.tests{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
+.kpi{padding:20px 22px;border-radius:20px}
+.kpi .n{font-size:54px;font-weight:780;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:14.5px;color:var(--mut);margin-top:10px;line-height:1.35}
+.lower{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}
+.panel{padding:22px 24px;border-radius:20px}
+.panel h4{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:16px}
+.run{display:flex;align-items:center;gap:14px;font-size:14.5px;margin-bottom:12px}
+.run .lb{width:168px;color:var(--mut)}
+.run .tr{flex:1;display:flex;gap:3px;height:20px}
+.run .tr div{height:100%;border-radius:5px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.run .tot{width:58px;text-align:right;font-family:"JetBrains Mono",Menlo,monospace;font-size:12.5px;color:var(--dim)}
+.flip{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:16px}
+.flip .qq{flex:1;color:var(--mut);line-height:1.3}
+.flip .qq b{color:var(--tx);font-weight:600}
+.sw{position:relative;width:128px;height:30px;flex:0 0 auto;perspective:600px}
+.sw span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:13px;font-weight:700;border:1px solid currentColor;backface-visibility:hidden;transition:transform .8s cubic-bezier(.4,1.4,.5,1)}
+.sw .f{color:var(--ok);background:rgba(94,230,208,.08)}
+.sw .b{color:var(--rev);background:rgba(244,196,106,.08);transform:rotateX(180deg)}
+.slide.active .sw .f{transform:rotateX(-180deg);transition-delay:calc(var(--d)*1ms + 1300ms)}
+.slide.active .sw .b{transform:rotateX(0);transition-delay:calc(var(--d)*1ms + 1300ms)}
+.foot-note{font-size:14px;color:var(--dim);margin-top:4px;line-height:1.45}
+
+/* ---------- 5 decisiones / proceso ---------- */
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px;flex:1}
+.col h3{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:16px}
+.col h3 .ico{width:18px;height:18px;color:var(--a3)}
+.item{display:flex;gap:16px;padding:16px 18px;border-radius:16px;margin-bottom:12px;transition:transform .3s,border-color .3s}
+.item:hover{transform:translateX(4px);border-color:var(--line2)}
+.item .k{font-family:"JetBrains Mono",Menlo,monospace;font-size:12.5px;color:var(--a2);padding-top:3px;flex:0 0 26px}
+.item b{display:block;font-size:17.5px;font-weight:640;margin-bottom:3px}
+.item p{font-size:14.5px;color:var(--mut);line-height:1.4}
+.fix{display:flex;align-items:center;gap:10px;font-size:12.5px;margin-top:7px;font-family:"JetBrains Mono",Menlo,monospace;color:var(--dim)}
+.fix .from{color:var(--err)} .fix .to{color:var(--ok)}
+code.inl{font-size:12.5px;background:var(--code);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--tx)}
+
+/* ---------- 6 demo ---------- */
+.demo{justify-content:center;align-items:center;text-align:center}
+.live{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--err);font-weight:700}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--err);animation:lp 1.4s infinite}
+@keyframes lp{0%{box-shadow:0 0 0 0 rgba(242,135,155,.6)}70%{box-shadow:0 0 0 14px rgba(242,135,155,0)}100%{box-shadow:none}}
+.demo h1{font-size:150px;margin-top:10px}
+.term{margin-top:34px;width:720px;text-align:left;border-radius:16px;overflow:hidden}
+.term .bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:var(--line2)}
+.term pre{padding:16px 20px 18px;font-size:15px;line-height:1.75;color:var(--mut);white-space:pre}
+.term .p{color:var(--a3)} .term .c{color:var(--tx)}
+.caret{display:inline-block;width:9px;height:18px;background:var(--tx);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.dsteps{display:flex;gap:12px;margin-top:22px;justify-content:center}
+.dsteps span{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:9px 15px;border-radius:999px}
+
+/* ---------- 7 cierre ---------- */
+.close{justify-content:center;align-items:center;text-align:center}
+.close h1{font-size:120px}
+.close .sub{font-size:26px;color:var(--mut);margin-top:22px}
+.close .names{justify-content:center;margin-top:60px}
+
+
+/* ---------- timer ---------- */
+#timer{position:fixed;top:18px;right:22px;z-index:35;display:flex;align-items:center;gap:11px;padding:7px 14px 7px 8px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;user-select:none;
+  --tc:var(--a3);transition:border-color .6s,box-shadow .6s,opacity .4s}
+#timer:hover{border-color:var(--line2)}
+#timer svg{width:30px;height:30px;transform:rotate(-90deg)}
+#timer .trk{fill:none;stroke:var(--line2);stroke-width:2.5}
+#timer .arc{fill:none;stroke:var(--tc);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:81.7;stroke-dashoffset:81.7;transition:stroke-dashoffset .5s linear,stroke .6s;filter:drop-shadow(0 0 4px var(--tc))}
+#timer .tt{font-family:"JetBrains Mono",Menlo,monospace;font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--tx);font-variant-numeric:tabular-nums;line-height:1.1}
+#timer .ts{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc);font-weight:650;transition:color .6s}
+#timer .lim{color:var(--dim);font-weight:500}
+#timer.warn{--tc:var(--rev)}
+#timer.hot{--tc:var(--err)}
+#timer.over{--tc:var(--err);border-color:var(--err);animation:tover 1.6s ease-in-out infinite}
+#timer.paused .tt{opacity:.5}
+#timer.hidden{opacity:0;pointer-events:none}
+@keyframes tover{50%{box-shadow:0 0 0 6px rgba(242,135,155,.12)}}
+/* ---------- UI ---------- */
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width .6s cubic-bezier(.2,.8,.2,1);z-index:30;box-shadow:0 0 12px var(--a2)}
+#num{position:fixed;left:26px;bottom:20px;font-family:"JetBrains Mono",Menlo,monospace;font-size:13px;color:var(--dim);z-index:30;letter-spacing:.08em}
+#num b{color:var(--tx);font-weight:600}
+#hud{position:fixed;right:22px;bottom:16px;display:flex;gap:8px;z-index:30}
+#hud button{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;backdrop-filter:blur(10px)}
+#hud button:hover{color:var(--tx);border-color:var(--line2)}
+#dots{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:7px;z-index:30}
+#dots i{width:7px;height:7px;border-radius:50%;background:var(--line2);cursor:pointer;transition:all .4s}
+#dots i.on{width:28px;border-radius:5px;background:linear-gradient(90deg,var(--a1),var(--a3))}
+#notes{position:fixed;left:18px;right:18px;bottom:58px;max-width:900px;margin:0 auto;z-index:40;background:var(--bg2);border:1px solid var(--line2);border-radius:16px;padding:16px 20px;font-size:15px;line-height:1.55;color:var(--tx);box-shadow:0 24px 70px rgba(0,0,0,.45);display:none}
+#notes.show{display:block}
+#notes .mt{display:flex;justify-content:space-between;color:var(--a2);font-weight:650;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+#notes ul{margin-left:18px} #notes li{margin:3px 0}
+#notes code{font-size:12.5px;background:var(--code);padding:1px 6px;border-radius:5px}
+.notes{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#hud,#dots,#notes,#num,#progress,.fx,.spot{display:none}}
+</style>
+</head>
+<body>
+<div class="fx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid"></div><div class="spot"></div><div class="noise"></div>
+<div id="progress"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h3a3 3 0 0 1 3 3v4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.100 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+    <symbol id="i-hook" viewBox="0 0 24 24"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><circle cx="12" cy="6" r="3"/><path d="m10.5 8.6-2 5.6M13.5 8.6l2 5.6M10 17h4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
+    <symbol id="i-brace" viewBox="0 0 24 24"><path d="M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.4-.4-2.4z"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/></symbol>
+  </defs>
+</svg>
+
+<div id="viewport"><div id="stage">
+
+<!-- ============ 1 · PRESENTACIÓN ============ -->
+<section class="slide cover" data-time="15" data-title="Presentación">
+  <div class="orb rv" style="--d:300"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><i class="sat s1"></i><i class="sat s2"></i><i class="sat s3"></i></div>
+  <div class="sec rv" style="--d:0"><span class="n">00</span><span class="bar"></span>Proyecto integrador · Certificado en IA · UTEC</div>
+  <h1 class="rv" style="--d:120">Centro Horizonte<br><span class="grad">FAQ Engine</span></h1>
+  <div class="tag rv" style="--d:260">Un sistema que contesta consultas con la documentación, y sabe cuándo pasarle la pregunta a una persona.</div>
+  <div class="names rv" style="--d:420"><span>Diego Arce</span><span>Eliza Curbelo</span><span>Jonathan Gomez</span></div>
+  <div class="meta-line rv" style="--d:560">Python · n8n · Gemini — datos sintéticos</div>
+  <div class="notes"><p>Nombre del proyecto, el equipo y una frase sobre qué hace. Sin entrar todavía en detalles.</p></div>
+</section>
+
+<!-- ============ 2 · EL PROBLEMA ============ -->
+<section class="slide" data-time="30" data-title="El problema">
+  <div class="prob">
+    <div>
+      <div class="sec rv" style="--d:0"><span class="n">01</span><span class="bar"></span>El problema</div>
+      <h2 class="rv" style="--d:100">¿Qué se puede responder<br>y qué necesita <span class="grad">a una persona?</span></h2>
+      <p class="lead rv" style="--d:240">El Centro Horizonte recibe consultas sobre cursos, inscripciones y constancias. Lo que resolvimos: <b>separarlas automáticamente</b>, contestar solo con lo que dice su documentación y <b>derivar el resto</b>, sin inventar.</p>
+      <div class="goals rv" style="--d:380">
+        <span class="goal glass"><svg class="ico"><use href="#i-book"/></svg>Solo hechos de la base</span>
+        <span class="goal glass"><svg class="ico"><use href="#i-compass"/></svg>Derivar con un motivo</span>
+        <span class="goal glass"><svg class="ico"><use href="#i-save"/></svg>No repetir trabajo</span>
+      </div>
+    </div>
+    <div class="inbox">
+      <div class="q glass rv" style="--d:300"><div class="txt"><small>consulta_005.txt</small>¿Cómo consigo la constancia digital?</div><span class="tagc ok" style="--d:300">resolved</span></div>
+      <div class="q glass rv" style="--d:480"><div class="txt"><small>consulta_011.txt</small>¿Habrá cursos presenciales en enero de 2027?</div><span class="tagc rev" style="--d:480">needs_review</span></div>
+      <div class="q glass rv" style="--d:660"><div class="txt"><small>consulta_012.txt</small>¿Cuánto dura el curso?</div><span class="tagc rev" style="--d:660">needs_review</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Contar el problema antes que la herramienta. La 005 está en la base y se contesta. La 011 no tiene información publicada, y eso no significa que la respuesta sea "no", así que va a una persona. La 012 es ambigua porque no dice qué curso. El reto es tomar esa decisión bien y explicar por qué.</p></div>
+</section>
+
+<!-- ============ 3 · ARQUITECTURA + WORKFLOW ============ -->
+<section class="slide" data-time="45" data-title="Arquitectura y workflow">
+  <div class="sec rv" style="--d:0"><span class="n">02</span><span class="bar"></span>Arquitectura de la solución</div>
+  <h2 class="rv" style="--d:100">Tres piezas, <span class="grad">una responsabilidad cada una</span></h2>
+  <div class="arch rv" style="--d:220">
+    <div class="zone glass"><svg class="ico"><use href="#i-file"/></svg><div><b>inbox/</b><span>un .txt por consulta</span></div></div>
+    <div class="wire"><i></i><i></i></div>
+    <div class="zone glass glow-border"><svg class="ico"><use href="#i-code"/></svg><div><b>Python</b><span>arma el lote</span></div></div>
+    <div class="wire"><i></i><i></i></div>
+    <div class="zone glass"><svg class="ico"><use href="#i-flow"/></svg><div><b>n8n + Gemini</b><span>decide y redacta</span></div></div>
+    <div class="wire"><i></i><i></i></div>
+    <div class="zone glass glow-border"><svg class="ico"><use href="#i-code"/></svg><div><b>Python</b><span>valida y guarda</span></div></div>
+    <div class="wire"><i></i><i></i></div>
+    <div class="zone glass"><svg class="ico"><use href="#i-db"/></svg><div><b>state.json</b><span>memoria del sistema</span></div></div>
+  </div>
+  <div class="canvas glass rv" style="--d:380">
+    <div class="lbl">Workflow n8n · un lote por llamada</div>
+    <div class="legend3"><span><i class="dot bg-ok"></i>resolved</span><span><i class="dot bg-rev"></i>needs_review</span><span><i class="dot bg-err"></i>error (lo registra Python)</span></div>
+    <svg class="links" viewBox="0 0 1104 330" preserveAspectRatio="none">
+      <defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1104" y2="0"><stop offset="0" stop-color="#7b7cff"/><stop offset="1" stop-color="#5ee6d0"/></linearGradient></defs>
+      <path class="live" d="M114 112 H232"/>
+      <path class="live" d="M296 112 H402"/>
+      <path class="live" d="M466 112 H560"/>
+      <path class="live" d="M710 112 H808"/>
+      <path class="live" d="M872 112 H972"/>
+      <path class="sub" d="M570 144 C566 190 540 200 536 228"/>
+      <path class="sub" d="M704 144 C708 190 774 200 778 228"/>
+      <path id="tour" class="tour" d="M82 112 H570 V144 C566 190 540 200 536 228 C540 200 566 190 570 144 H704 C708 190 774 200 778 228 C774 200 708 190 704 144 V112 H1006"/>
+      <circle r="11" class="tdot-halo"><animateMotion dur="7s" repeatCount="indefinite" calcMode="linear"><mpath href="#tour"/></animateMotion></circle>
+      <circle r="5" class="tdot"><animateMotion dur="7s" repeatCount="indefinite" calcMode="linear"><mpath href="#tour"/></animateMotion></circle>
+      <circle r="4" class="tdot2"><animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite" calcMode="linear"><mpath href="#tour"/></animateMotion></circle>
+    </svg>
+    <div class="nd" style="left:16px;top:80px"><div class="box"><svg class="ico"><use href="#i-hook"/></svg></div><div class="t">Recibir lote</div><div class="s">Webhook</div></div>
+    <div class="nd" style="left:198px;top:80px"><div class="box"><svg class="ico"><use href="#i-book"/></svg></div><div class="t">Leer base</div><div class="s">knowledge_base.md</div></div>
+    <div class="nd" style="left:368px;top:80px"><div class="box"><svg class="ico"><use href="#i-text"/></svg></div><div class="t">Extraer texto</div><div class="s">al prompt</div></div>
+    <div class="nd main" style="left:552px;top:80px"><div class="box" style="position:relative"><span class="pulse-ring"></span><svg class="ico"><use href="#i-spark"/></svg></div><div class="t">Responder con IA</div><div class="s">1 llamada · 6 campos</div></div>
+    <div class="nd" style="left:774px;top:80px"><div class="box"><svg class="ico"><use href="#i-brace"/></svg></div><div class="t">Armar respuesta</div><div class="s">{"results": [...]}</div></div>
+    <div class="nd" style="left:940px;top:80px"><div class="box"><svg class="ico"><use href="#i-send"/></svg></div><div class="t">Devolver a Python</div><div class="s">Respond to Webhook</div></div>
+    <div class="nd subn" style="left:470px;top:226px"><div class="box"><svg class="ico"><use href="#i-spark"/></svg></div><div class="t">Gemini</div><div class="s">flash-lite · temp 0</div></div>
+    <div class="nd subn" style="left:712px;top:226px"><div class="box"><svg class="ico"><use href="#i-wrench"/></svg></div><div class="t">Parser</div><div class="s">formato + auto-fix</div></div>
+  </div>
+  <div class="notes"><p>Arriba está el recorrido general. Python aparece dos veces porque hace el ida y vuelta: arma el lote y lo envía, y cuando n8n responde, valida el contrato y guarda el estado. Python no decide nada sobre el contenido. Abajo están los nodos reales del workflow. El webhook recibe el lote, n8n lee la base y la mete en el prompt, y una sola llamada a Gemini clasifica todas las consultas, decide el estado y redacta la respuesta. El parser obliga al formato y, si falla, lo corrige con el auto-fix. Al final vuelve todo a Python en un único JSON.</p></div>
+</section>
+
+<!-- ============ 4 · PRUEBAS ============ -->
+<section class="slide" data-time="45" data-title="Pruebas, resultados y mejoras">
+  <div class="sec rv" style="--d:0"><span class="n">03</span><span class="bar"></span>Pruebas, resultados y mejoras</div>
+  <h2 class="rv" style="--d:100">Medir, corregir, <span class="grad">volver a medir</span></h2>
+  <div class="tests">
+    <div class="kpi glass rv" style="--d:200"><div class="n"><span data-count="12">0</span><span class="dim" style="font-size:28px">/12</span></div><div class="l">consultas públicas con el estado esperado</div></div>
+    <div class="kpi glass rv" style="--d:300"><div class="n"><span class="ok" data-count="8">0</span><span class="dim"> · </span><span class="rev" data-count="4">0</span><span class="dim"> · </span><span class="err" data-count="0">0</span></div><div class="l">resolved · needs_review · error</div></div>
+    <div class="kpi glass rv" style="--d:400"><div class="n" data-count="37">0</div><div class="l">pruebas unitarias en verde</div></div>
+    <div class="kpi glass rv" style="--d:500"><div class="n"><span data-count="4">0</span><span class="dim"> + </span><span data-count="10">0</span></div><div class="l">casos propios + comprobaciones técnicas</div></div>
+  </div>
+  <div class="lower">
+    <div class="panel glass rv" style="--d:600">
+      <h4>Cada corrida, las 12 consultas desde cero</h4>
+      <div class="run"><span class="lb">1 · primer intento</span><div class="tr"><div class="bg-ok" data-w="6"></div><div class="bg-rev" data-w="1"></div><div class="bg-err" data-w="5"></div></div><span class="tot">6·1·5</span></div>
+      <div class="run"><span class="lb">2 · auto-fix del parser</span><div class="tr"><div class="bg-ok" data-w="9"></div><div class="bg-rev" data-w="3"></div></div><span class="tot">9·3·0</span></div>
+      <div class="run"><span class="lb">3 · prompt ajustado</span><div class="tr"><div class="bg-ok" data-w="8"></div><div class="bg-rev" data-w="4"></div></div><span class="tot">8·4·0</span></div>
+      <p class="foot-note">Las 5 en error de la primera corrida venían de un HTTP 500 del parser. Python las registró y el resto siguió.</p>
+    </div>
+    <div class="panel glass rv" style="--d:700">
+      <h4>Antes → después</h4>
+      <div class="flip"><span class="qq"><b>011</b> · "¿Habrá presenciales en enero?" No hay información publicada, y eso no es un "no".</span><span class="sw" style="--d:700"><span class="f">resolved</span><span class="b">needs_review</span></span></div>
+      <div class="flip"><span class="qq"><b>015</b> · "¿Cuánto cuesta?" Es ambigua: no dice de qué curso habla.</span><span class="sw" style="--d:900"><span class="f">resolved</span><span class="b">needs_review</span></span></div>
+      <p class="foot-note">Además pasaron los casos de fuera de alcance, inyección de instrucciones y gestión humana.</p>
+    </div>
+  </div>
+  <div class="notes"><p>Los esperados se escribieron antes de ejecutar. En la corrida 1, un formato inválido de Gemini tiró un lote entero, y se arregló activando el auto-fix. En la corrida 2, la 011 salía resolved sin respaldo, y se arregló con un prompt que distingue "la base lo niega" de "la base no tiene información". La 015 se corrigió con una regla para consultas ambiguas, en una rama aparte. Después de cada cambio se repitieron las 12 completas y no hubo regresiones.</p></div>
+</section>
+
+<!-- ============ 5 · DECISIONES Y PROCESO ============ -->
+<section class="slide" data-time="40" data-title="Qué decidimos y qué resolvimos">
+  <div class="sec rv" style="--d:0"><span class="n">04</span><span class="bar"></span>El proceso</div>
+  <h2 class="rv" style="--d:100">Qué decidimos <span class="dim">y</span> <span class="grad">qué resolvimos</span></h2>
+  <div class="dec">
+    <div class="col">
+      <h3 class="rv" style="--d:180"><svg class="ico"><use href="#i-fork"/></svg>Decisiones</h3>
+      <div class="item glass rv" style="--d:260"><span class="k">01</span><div><b>Un lote en un solo JSON</b><p>Una llamada a Gemini por lote para respetar el rate limit. La contrapartida es que un fallo afecta a todo el lote.</p><div class="fix"><code class="inl">{"queries":[…]}</code> → <code class="inl">{"results":[…]}</code></div></div></div>
+      <div class="item glass rv" style="--d:360"><span class="k">02</span><div><b>Python valida antes de guardar</b><p>El contrato de 6 campos es la última barrera. Si una respuesta no cumple, queda en error y el resto sigue.</p></div></div>
+      <div class="item glass rv" style="--d:460"><span class="k">03</span><div><b>Un JSON de estado, escritura segura</b><p>Lo terminado no se reenvía. Lo que falló se reintenta en la corrida siguiente, y si el estado está corrupto el programa frena.</p></div></div>
+    </div>
+    <div class="col">
+      <h3 class="rv" style="--d:220"><svg class="ico"><use href="#i-wrench"/></svg>Resuelto en el camino</h3>
+      <div class="item glass rv" style="--d:300"><span class="k">→</span><div><b>El workflow era de una consulta</b><p>Lo adaptamos para que procese el lote entero en una sola llamada.</p></div></div>
+      <div class="item glass rv" style="--d:400"><span class="k">→</span><div><b>Gemini rompía el formato</b><p>Activamos el auto-fix en el parser.</p><div class="fix"><span class="from">5 error</span>→<span class="to">0 error</span></div></div></div>
+      <div class="item glass rv" style="--d:500"><span class="k">→</span><div><b>Respondía sin respaldo</b><p>Ajustamos el prompt: si no hay información, deriva, y si la consulta es ambigua, pide aclarar.</p><div class="fix"><span class="from">011 · 015 resolved</span>→<span class="to">needs_review</span></div></div></div>
+    </div>
+  </div>
+  <div class="notes"><p>A la izquierda, lo que elegimos a propósito y su costo. A la derecha, lo que apareció al integrar y cómo lo cerramos. Cada punto está registrado en la bitácora junto con el uso de IA y cómo lo verificamos. Si preguntan: el lote en un JSON se aparta del ejemplo de la especificación (un objeto por llamada) [CONFIRMAR que la justificación ya está en diseno.md].</p></div>
+</section>
+
+<!-- ============ 6 · DEMO ============ -->
+<section class="slide demo" data-time="90" data-title="Demo en vivo">
+  <div class="live rv" style="--d:0"><i></i>En vivo</div>
+  <h1 class="rv" style="--d:100"><span class="grad">Demo</span></h1>
+  <div class="term glass rv" style="--d:260">
+    <div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="p">$</span> <span class="c">docker compose up -d --wait</span>
+<span class="p">$</span> <span class="c">python -m centro_horizonte.processor</span> <span class="caret"></span></pre>
+  </div>
+  <div class="dsteps rv" style="--d:420">
+    <span class="glass"><i class="dot bg-ok"></i>Una consulta resuelta</span>
+    <span class="glass"><i class="dot bg-rev"></i>Una consulta derivada</span>
+    <span class="glass"><i class="dot bg-err"></i>Un fallo y su recuperación</span>
+  </div>
+  <div class="notes">
+    <p><b>~1:30, fuera de la presentación.</b> Hacerla en un clon aparte, nunca sobre la entrega. Tener preparado de antemano n8n levantado y las 12 públicas ya procesadas.</p>
+    <ul>
+      <li><b>Resuelta y derivada:</b> agregar dos consultas nuevas, una tipo 005 y otra tipo 011, y correr el procesador. Es un solo lote y tarda segundos. Mostrar las dos en <code>data/state.json</code>.</li>
+      <li><b>Fallo:</b> agregar otra consulta y poner en <code>config.json</code> el puerto 5999 en <code>webhook_url</code>. Al correr queda en <code>error</code>, con motivo y 1 intento.</li>
+      <li><b>Recuperación:</b> volver al puerto 5678 y correr de nuevo. Solo se reintenta esa consulta, pasa a resolved con 2 intentos y el resto no se reenvía.</li>
+      <li>Plan B si no hay red: mostrar los registros de las pruebas T4 y T5.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 7 · DESPEDIDA ============ -->
+<section class="slide close" data-time="10" data-title="Despedida y consultas">
+  <div class="sec rv" style="--d:0;justify-content:center"><span class="n">05</span><span class="bar"></span>Gracias</div>
+  <h1 class="rv" style="--d:120"><span class="grad">¿Preguntas?</span></h1>
+  <div class="names rv" style="--d:400"><span>Diego Arce</span><span>Eliza Curbelo</span><span>Jonathan Gomez</span></div>
+  <div class="notes"><p>Agradecer y abrir las preguntas. Todos pueden responder sobre el código, el workflow, Gemini y las decisiones.</p></div>
+</section>
+
+</div></div>
+
+<div id="timer" title="Click o P: pausar · R: reiniciar · T: ocultar"><svg viewBox="0 0 30 30"><circle class="trk" cx="15" cy="15" r="13"/><circle class="arc" cx="15" cy="15" r="13"/></svg><div><div class="tt"><span id="tEl">00:00</span><span class="lim"> / 05:00</span></div><div class="ts" id="tSt">listo</div></div></div>
+<div id="num"></div>
+<div id="dots"></div>
+<div id="notes"><div class="mt"><span id="nmeta"></span><span id="clock" class="clock">00:00</span></div><div id="nbody"></div></div>
+<div id="hud"><button id="bNotes" title="Notas (N)">Notas</button><button id="bTheme" title="Claro / oscuro (D)">Tema</button><button id="bFull" title="Pantalla completa (F)">Pantalla completa</button></div>
+
+<script>
+(function(){
+  var S=[].slice.call(document.querySelectorAll('.slide')),stage=document.getElementById('stage'),N=S.length,i=-1,t0=null;
+  var cum=[],a=0;S.forEach(function(s){a+=+s.dataset.time;cum.push(a)});
+  var dots=document.getElementById('dots');
+  S.forEach(function(_,k){var d=document.createElement('i');d.onclick=function(){go(k)};dots.appendChild(d)});
+  function pad(n){return String(n).padStart(2,'0')}
+  function fmt(s){s=Math.max(0,Math.round(s));return pad(Math.floor(s/60))+':'+pad(s%60)}
+  function fit(){stage.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+')'}
+  function count(el){var to=+el.dataset.count,st=null,dur=1100,dl=500;
+    el.textContent='0';
+    function f(ts){if(!st)st=ts;var p=Math.min(1,Math.max(0,(ts-st-dl)/dur));p=1-Math.pow(1-p,3);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(f)}
+    requestAnimationFrame(f)}
+  function enter(s){
+    s.querySelectorAll('[data-count]').forEach(count);
+    s.querySelectorAll('.tr').forEach(function(tr){var c=[].slice.call(tr.children),tot=12;
+      c.forEach(function(d){d.style.width='0'});
+      setTimeout(function(){c.forEach(function(d){d.style.width=(d.dataset.w/tot*100)+'%'})},900)});
+  }
+  function go(n){
+    n=Math.max(0,Math.min(N-1,n));if(n===i)return;i=n;
+    S.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===i)});
+    document.getElementById('progress').style.width=((i+1)/N*100)+'%';
+    document.getElementById('num').innerHTML='<b>'+pad(i+1)+'</b> / '+pad(N)+' &nbsp;·&nbsp; '+S[i].dataset.title;
+    var nt=S[i].querySelector('.notes');
+    document.getElementById('nmeta').textContent=S[i].dataset.title+' · ~'+S[i].dataset.time+' s · hasta '+fmt(cum[i])+' de 05:00';
+    document.getElementById('nbody').innerHTML=nt?nt.innerHTML:'';
+    enter(S[i]);
+    try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+    if(i>0&&!run&&!acc0)start();
+  }
+
+  /* timer: verde en tiempo, ámbar al acercarse o atrasado, coral en el último tramo, pulso al pasar 5:00 */
+  var LIMIT=300,run=false,acc0=0,since=0,tm=document.getElementById('timer'),arc=tm.querySelector('.arc'),tEl=document.getElementById('tEl'),tSt=document.getElementById('tSt'),clock=document.getElementById('clock');
+  function elapsed(){return acc0+(run?(Date.now()-since)/1000:0)}
+  function start(){if(run)return;run=true;since=Date.now();tm.classList.remove('paused')}
+  function togglePause(){if(run){acc0=elapsed();run=false;tm.classList.add('paused')}else start();paint()}
+  function reset(){acc0=0;run=false;tm.classList.remove('paused');paint()}
+  function paint(){
+    var e=elapsed(),plan=cum[i]||0,behind=e-plan,st,cls='';
+    arc.style.strokeDashoffset=81.7*(1-Math.min(1,e/LIMIT));
+    tEl.textContent=fmt(e);
+    if(e>LIMIT){cls='over';st='+'+fmt(e-LIMIT)+' extra'}
+    else if(e>LIMIT-30){cls='hot';st='cerrando'}
+    else if(behind>10||e>LIMIT-90){cls='warn';st=behind>10?'+'+fmt(behind)+' atrasado':'último tramo'}
+    else st=e===0?'listo':(run?'en tiempo':'pausa');
+    if(!run&&e>0)st='pausa';
+    tm.className=(cls?cls:'')+(run||e===0?'':' paused')+(tm.classList.contains('hidden')?' hidden':'');
+    tSt.textContent=st;
+    clock.textContent=fmt(e)+' / plan '+fmt(plan);
+  }
+  tm.onclick=togglePause;setInterval(paint,250);
+  function notes(){document.getElementById('notes').classList.toggle('show')}
+  function theme(){document.body.classList.toggle('light');try{localStorage.setItem('chfaq-theme',document.body.classList.contains('light')?'light':'dark')}catch(e){}}
+  function full(){if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}else{document.exitFullscreen&&document.exitFullscreen()}}
+  addEventListener('keydown',function(e){var k=e.key;
+    if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(k)>-1){e.preventDefault();go(i+1)}
+    else if(['ArrowLeft','ArrowUp','PageUp'].indexOf(k)>-1){e.preventDefault();go(i-1)}
+    else if(k==='Home')go(0);else if(k==='End')go(N-1);
+    else if(k==='n'||k==='N')notes();else if(k==='d'||k==='D')theme();else if(k==='f'||k==='F')full();
+    else if(k==='r'||k==='R')reset();else if(k==='p'||k==='P')togglePause();else if(k==='t'||k==='T')tm.classList.toggle('hidden');});
+  addEventListener('mousemove',function(e){document.documentElement.style.setProperty('--mx',e.clientX+'px');document.documentElement.style.setProperty('--my',e.clientY+'px')});
+  var sx=null;addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(i+(dx<0?1:-1));sx=null});
+  document.getElementById('bNotes').onclick=notes;document.getElementById('bTheme').onclick=theme;document.getElementById('bFull').onclick=full;
+  try{if(localStorage.getItem('chfaq-theme')==='light')document.body.classList.add('light')}catch(e){}
+  addEventListener('resize',fit);fit();
+  var h=parseInt(location.hash.slice(1),10);go(h?h-1:0);
+})();
+</script>
+</body>
+</html>
