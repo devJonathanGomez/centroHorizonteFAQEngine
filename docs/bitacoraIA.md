@@ -350,3 +350,29 @@ Se agregaron las pruebas unitarias de los módulos del commit anterior, escritas
 - `python -m centro_horizonte.processor` terminó con código 0 dentro de la prueba de arranque. Leyó `config.json` desde la raíz de la copia temporal, encontró el inbox vacío y mostró `1 resolved` a partir del estado precargado.
 - El workflow conservó el mismo hash de Git, se leyó como JSON válido y `docker compose config --quiet` aceptó la configuración.
 - Quedó pendiente la prueba integrada con una instancia activa de n8n y Gemini.
+
+## 2026-12-10 · Prueba integrada con n8n y Gemini
+
+### Pedido original
+
+> Ahora hacé la prueba integrada con n8n y Gemini usando las consultas sintéticas. Verificá que el procesador guarde los resultados y que al correrlo de nuevo no reenvíe las consultas finalizadas.
+
+### Procedimiento y decisiones
+
+- Se importó una copia local de `n8n/workflow.json` en n8n 2.46.5 porque el borrador que ya existía difería del archivo versionado. La copia usó la credencial local de `gemini-3.5-flash-lite` y una ruta de webhook exclusiva para esta prueba. El procesador se ejecutó con copias temporales de los archivos de entrada, configuración y estado.
+- Se enviaron las doce consultas de `inbox/` en un POST por pasada, con el tamaño de lote de 15 que estaba configurado localmente. Se midieron los POST, los estados escritos y el número de intentos.
+- Para aislar el guardado y el descarte de consultas finalizadas, se hizo un control con un adaptador HTTP temporal. Envió las consultas de a una al mismo n8n real y reunió las respuestas de Gemini bajo `results`. Se usaron `consulta_001` y una consulta sintética adicional fuera de alcance.
+- `docs/bitacoraIA.md` reúne la evidencia de esta iteración. El adaptador, el estado y la configuración de prueba se usaron solo durante la ejecución.
+
+### Mensaje del commit
+
+`docs: registrar la prueba integrada con n8n y Gemini`
+
+### Verificaciones realizadas
+
+- Primera pasada directa: un POST con doce consultas, HTTP 200 y doce registros `error` con un intento cada uno. El validador indicó que la respuesta del lote carecía de la lista `results`.
+- Segunda pasada directa: un POST con las mismas doce consultas, HTTP 200 y doce registros `error` con dos intentos cada uno. La prueba directa no llegó a generar estados finales.
+- Se envió `consulta_001` con la estructura individual `{id, question}`. El mismo webhook devolvió HTTP 200 y un resultado `resolved` que pasó la validación del contrato individual.
+- En el control con el adaptador temporal, el procesador guardó `consulta_001` como `resolved` y la consulta fuera de alcance como `needs_review`, ambas con un intento. Se compararon los campos persistidos con las respuestas reales recibidas. La segunda pasada hizo cero POST y el archivo de estado quedó idéntico byte por byte.
+- Pasaron las 37 pruebas con `python -m unittest`. Se despublicó la copia local de prueba y, tras comprobar que no había otros workflows activos ni ejecuciones en curso, se reinició n8n para retirar el registro del webhook. El servicio volvió a responder HTTP 200 y no quedó registrado el webhook temporal.
+- Pendiente para la integración directa: el procesador intercambia lotes con `queries` y `results`, mientras que el workflow exportado lee `id` y `question` del cuerpo y devuelve un resultado individual.
