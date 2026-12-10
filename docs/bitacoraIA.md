@@ -514,3 +514,25 @@ La IA se usó para revisar validaciones y anticipar errores, más que para gener
 - Se ejecutó `python3 -m centro_horizonte.processor` sin n8n en una copia temporal fuera del repositorio, con una consulta sintética y un Webhook inaccesible: `Resumen: 0 resolved, 0 needs_review, 1 error.`, y el estado registró el error de conexión rechazada. No se crearon archivos en el repositorio.
 - `grep` confirmó que no queda ningún marcador `{{VERIFICAR` en `README.md`. Los enlaces relativos apuntan a archivos existentes, salvo los dos pendientes indicados arriba.
 - Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · Referencias de AGENTS.md a docs/
+
+### Pedido original
+
+> edita agents.md para actualizar las referencias y luego commitea este document (sin agregar a claude como asistente en el commit) y tomemeos del hilo del docs de pruebas.md el archivo para hacer otro commit (en realidad dile que lo commitee quitando la referencia a claude. Tambien debemos hacer el registro en las bitácoras por estos los archivos de esta rama qeu creamos y por el reordenamiento de las carpetas que hizo Jonathan
+
+### Cambios realizados
+
+- `AGENTS.md`: los enlaces a la especificación técnica, los criterios de evaluación y la guía de inicio ahora apuntan a `docs/especificacion_tecnica.md`, `docs/criterios_evaluacion.md` y `docs/guia_de_inicio.md`, donde quedaron después del commit `26bf50f`. No se cambió ningún otro texto.
+- A pedido de Diego, el mensaje del commit no incluye la línea de coautoría del asistente.
+- `docs/pruebas.md` se commitea por separado desde su propio hilo. La entrada de `docs/bitacora.md` sobre esta rama y el reordenamiento de carpetas de Jonathan se propone aparte, porque ese archivo requiere confirmación antes de editarlo.
+
+### Mensaje del commit
+
+`docs: actualizar las referencias de AGENTS.md a docs/`
+
+### Verificaciones realizadas
+
+- Los cuatro enlaces relativos de `AGENTS.md` apuntan a archivos existentes.
+- El diff de `AGENTS.md` cambia solo la línea 3; el de `docs/bitacoraIA.md` solo agrega líneas al final.
+- Se revisó `git diff --cached --stat` antes del commit.
