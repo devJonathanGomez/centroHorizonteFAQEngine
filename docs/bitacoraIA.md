@@ -616,3 +616,32 @@ Agregar a `docs/pruebas.md` la mejora de consultas ambiguas y registrarla en la 
 - Antes de enmendar: rama `feature/docs`, árbol limpio, HEAD `e5c96ef` sin publicar (`git branch -r --contains HEAD` vacío).
 - Se revisó el diff de `docs/pruebas.md` del commit contra los datos registrados en esta entrada.
 - El diff de `docs/bitacoraIA.md` solo agrega líneas al final. Se revisó `git diff --cached --stat` antes de enmendar.
+
+## 2026-12-10 · Derivación de consultas ambiguas en el prompt del workflow
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> hagamos una rama para el fix de prompt del workflow que cubra el error de la consulta 15, pero en otra rama especifica
+
+### Problema
+
+En la corrida del 10 de diciembre sobre `development` (`5b48f3a`), `consulta_015` («¿Cuánto cuesta?») salió `resolved` en `cursos` con la respuesta «Programación Inicial es gratuito. La institución no publica información sobre pagos en cuotas…». El modelo supuso el curso y agregó un dato que no se pidió. Lo esperado era `needs_review` por ambigüedad, como ya pasaba con `consulta_012` («¿Cuánto dura el curso?»).
+
+### Cambios realizados
+
+- `n8n/workflow.json`: en el mensaje de sistema del nodo «Responder con IA» se agregaron dos reglas. En «Política de estado», una consulta que no indica a qué curso o actividad se refiere, cuando la respuesta depende de cuál sea (costo, duración, horario, fechas, requisitos), es `needs_review` aunque la base tenga el dato de un solo curso; en `reason` se informa lo que dice la base para cada curso y se pide aclarar a cuál se refiere. En «Campos», se responde solo lo que se pregunta, sin agregar datos de otros temas.
+- El JSON se editó con un script que carga y vuelve a escribir el archivo con el mismo formato. El diff cambia solo la línea del prompt.
+- El trabajo se hizo en la rama `fix/prompt-consultas-ambiguas`, creada desde `origin/development`.
+
+### Mensaje del commit
+
+`fix: derivar consultas ambiguas en el prompt del workflow`
+
+### Verificaciones realizadas
+
+- Se comprobó que el workflow publicado en el n8n local coincidía con el de `development` antes del cambio.
+- Se importó en el n8n local una copia del workflow modificado, con otro nombre y el path de webhook `consultas-fix015`, sin tocar el workflow publicado con el path `consultas`. Se ejecutó `python3 -m centro_horizonte.processor` una vez, desde un estado vacío, con las consultas 001 a 016 (4 lotes).
+- Resultado: 9 `resolved`, 7 `needs_review`, 0 `error`. Antes del cambio, `consulta_015` salía `resolved`; después sale `needs_review` en `cursos`, informa que Programación Inicial es gratuito y pide aclarar el curso. `consulta_012` sigue en `needs_review` e informa la duración de los tres cursos. 001 a 008 y 014 («gratuito») quedan `resolved`; 009 a 011, 013 (`fuera_de_alcance`) y 016 quedan `needs_review`.
+- Al terminar, la copia de prueba se despublicó (su webhook responde 404) y el workflow original sigue activo con el path `consultas`.
