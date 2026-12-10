@@ -1,7 +1,7 @@
 import unittest
 
-from errores import ErrorContrato
-from validador import ValidadorContrato
+from centro_horizonte.errores import ErrorContrato
+from centro_horizonte.validador import ValidadorContrato
 
 
 def resolved():

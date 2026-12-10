@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from errores import ErrorEstadoCorrupto
-from guardar_estado import GuardarEstado
+from centro_horizonte.errores import ErrorEstadoCorrupto
+from centro_horizonte.guardar_estado import GuardarEstado
 
 RESOLVED = {"id": "c1", "category": "cursos", "status": "resolved",
             "answer": "8 semanas.", "reason": None, "sources": ["cursos"]}
@@ -92,7 +92,7 @@ class GuardarEstadoTest(unittest.TestCase):
         store = GuardarEstado(self.path)
         store.registrar_resultado("c1", RESOLVED)
         antes = self.read_disk()
-        with mock.patch("guardar_estado.os.replace", side_effect=KeyboardInterrupt):
+        with mock.patch("centro_horizonte.guardar_estado.os.replace", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 store.registrar_resultado("c2", REVIEW)
         self.assertEqual(self.read_disk(), antes)

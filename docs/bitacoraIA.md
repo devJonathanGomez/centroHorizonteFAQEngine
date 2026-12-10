@@ -325,3 +325,28 @@ Se agregaron las pruebas unitarias de los módulos del commit anterior, escritas
 
 - Las 36 pruebas pasan desde la raíz del repositorio con Python 3.10.
 - Pendiente: ejecutarlas con Python 3.11 o posterior y documentar los casos y resultados esperados en `docs/pruebas.md`.
+
+## 2026-12-10 · Organización del procesador, el workflow y las pruebas
+
+### Pedido original
+
+> Sí, aplicá esa estructura de carpetas. Ajustá los imports y el README, verificá el nuevo comando de arranque y corré las pruebas. Crea nuevas pruebas segun lo consideres nesesario
+
+### Cambios realizados
+
+- Se creó `centro_horizonte/__init__.py` y se movieron al paquete `configuracion.py`, `consultas.py`, `errores.py`, `estado.py`, `guardar_estado.py`, `http_client.py`, `processor.py` y `validador.py`. `processor.py`, `guardar_estado.py` y `validador.py` usan imports relativos al paquete. El punto de entrada busca `config.json` en la raíz del repositorio para conservar las rutas relativas de `inbox/` y `data/`.
+- Se trasladó `workflow.json` a `n8n/workflow.json` con el mismo contenido. `compose.yaml` y `config.example.json` quedaron en la raíz, donde el montaje de `knowledge/` y la configuración de ejemplo siguen apuntando a las carpetas existentes.
+- Se movieron `test_guardar_estado.py` y `test_validador.py` a `tests/`. Se actualizaron los imports y la referencia simulada a `os.replace`. Se agregó `tests/__init__.py` para conservar el descubrimiento desde la raíz con `python -m unittest`.
+- La nueva prueba `tests/test_arranque.py` ejecuta el módulo como un proceso independiente en una copia temporal. Parte de `config.example.json`, un inbox vacío y un estado sintético. Comprueba el código de salida, la lectura del estado y el resumen sin necesidad de una conexión a n8n.
+- `README.md` documenta las carpetas, la importación del workflow, los comandos de arranque y pruebas, y el resumen en consola que emite el procesador actual. `docs/diseno.md` identifica el procesador y el workflow con sus nuevas rutas.
+
+### Mensaje del commit
+
+`refactor: organizar el procesador, el workflow y las pruebas`
+
+### Verificaciones realizadas
+
+- `python -m unittest` pasó las 37 pruebas con Python 3.15.2. Se corrigió la referencia a `guardar_estado` que la primera corrida detectó en el mock de escritura.
+- `python -m centro_horizonte.processor` terminó con código 0 dentro de la prueba de arranque. Leyó `config.json` desde la raíz de la copia temporal, encontró el inbox vacío y mostró `1 resolved` a partir del estado precargado.
+- El workflow conservó el mismo hash de Git, se leyó como JSON válido y `docker compose config --quiet` aceptó la configuración.
+- Quedó pendiente la prueba integrada con una instancia activa de n8n y Gemini.
