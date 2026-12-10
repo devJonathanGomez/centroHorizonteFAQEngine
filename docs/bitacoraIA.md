@@ -589,3 +589,30 @@ Confirmación de Diego sobre la entrada propuesta para `docs/bitacora.md` y la l
 - `git diff 4ba74b7 feature/docs` quedó vacío después de reescribir: el contenido no cambió.
 - `git log --format=%B development..feature/docs` no contiene ninguna mención al asistente.
 - El diff de `docs/bitacora.md` y de `docs/bitacoraIA.md` solo agrega líneas al final. Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · Registro de la mejora de consultas ambiguas en las pruebas
+
+Autor: Diego Arce, con asistencia de IA. Diego revisó los resultados contra la base y la especificación.
+
+### Pedido original
+
+Agregar a `docs/pruebas.md` la mejora de consultas ambiguas y registrarla en la bitácora enmendando el último commit, sin publicar la rama. Confirmación de Diego: "dale".
+
+### Cambios realizados
+
+- `docs/pruebas.md`: se agregó la "Modificación 3: consultas ambiguas".
+  - Corrida 5 del 10-dic (17:01 a 17:02) con una copia del workflow en el webhook `consultas-fix015`, sin tocar el workflow publicado. 16 consultas (12 públicas y los casos propios 013 a 016): 9 `resolved`, 7 `needs_review` y 0 `error`. Las 12 públicas quedan en 8/4/0, igual que la línea de base mejorada.
+  - Antes y después: la 015 ("¿Cuánto cuesta?") pasó de `resolved` a `needs_review`; la 012 ahora informa en `reason` las duraciones de los tres cursos; no hubo regresiones.
+  - Se actualizaron los casos fallidos conservados y las limitaciones (012 y 015 marcadas como corregidas, y la decisión de derivación incorrecta acotada a antes de la modificación 3).
+- El cambio del prompt está en la rama `fix/prompt-consultas-ambiguas` (`6dc9f38`). Queda pendiente integrarlo a `development` y publicarlo en n8n.
+- `docs/bitacoraIA.md`: esta entrada, sumada con `git commit --amend` al commit de `docs/pruebas.md`, que no estaba publicado en `origin`.
+
+### Mensaje del commit
+
+`docs: agregar a pruebas la mejora de consultas ambiguas`
+
+### Verificaciones realizadas
+
+- Antes de enmendar: rama `feature/docs`, árbol limpio, HEAD `e5c96ef` sin publicar (`git branch -r --contains HEAD` vacío).
+- Se revisó el diff de `docs/pruebas.md` del commit contra los datos registrados en esta entrada.
+- El diff de `docs/bitacoraIA.md` solo agrega líneas al final. Se revisó `git diff --cached --stat` antes de enmendar.
