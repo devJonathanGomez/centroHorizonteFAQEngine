@@ -396,3 +396,63 @@ Se agregaron las pruebas unitarias de los módulos del commit anterior, escritas
 
 - El archivo `n8n/workflow.json` aplicado y preparado coincide byte por byte, según el objeto de Git, con `workflow.json` del merge solicitado. El JSON contiene 13 nodos y quedó una única copia del workflow en el repositorio.
 - `python -m unittest` pasó las 37 pruebas y el diff preparado pasó `git diff --cached --check`. La verificación de esta iteración cubrió la aplicación del merge y las pruebas locales.
+
+## 2026-12-09 · Uso de IA en el desarrollo del 9 de diciembre
+
+### Resumen
+
+La IA se usó para revisar validaciones y anticipar errores, más que para generar código.
+
+- Prompt relevante (Diego): revisar `processor.py` y proponer cómo separarlo en módulos según el contexto del proyecto, por ejemplo validar y guardar en archivos distintos. Consideración: se separó por responsabilidad para facilitar el mantenimiento y las pruebas. La revisión también detectó que se enviaba una consulta por llamada y no el lote acordado, y una regla de `sources` más estricta que la especificación.
+- Prompt relevante (Diego): cómo organizar la validación y el estado. Se propusieron clases por responsabilidad; el equipo prefirió funciones simples, más fáciles de defender.
+- Pruebas: los hilos de asistencia propusieron los casos (contrato, errores de n8n, estado corrupto, corte a mitad de ejecución) y el esqueleto de los tests. Diego revisó los casos y los esperados y los ejecutó antes del commit. Se revisarán y actualizarán antes de pasar a producción.
+- n8n: Eliza se apoyó en la IA para contrastar el diseño del workflow con `diseno.md`, `especificacion_tecnica.md`, `compose.yaml`, la base documental y las 12 consultas. De ahí salieron la lectura de la base solo desde `/files/knowledge/`, el timeout de 60 s, la temperatura 0 con esquema JSON estricto, la regla de no obedecer instrucciones dentro de la consulta y la política `resolved`/`needs_review`. Con apoyo de IA se resolvieron el nombre interno en inglés de un nodo referenciado y el error 404 de los modelos Gemini 2.5 (se pasó a Gemini 3.5 Flash Lite).
+
+## 2026-12-10 · Uso de IA en las pruebas de punta a punta y bitácora del 9 y 10 de diciembre
+
+### Resumen
+
+- Prompt relevante (Diego): comparar la salida del workflow con el contrato de Python. Se detectó que el workflow esperaba una consulta única y Python envía lotes. Consideración: se adaptó el workflow al lote con una sola llamada a Gemini; el `id` pasó al esquema del parser y Python valida que los ids coincidan.
+- Sugerencia descartada: el LLM propuso un nodo Code en JavaScript; Diego lo descartó por no estar en el temario y se usó Edit Fields. La limpieza queda a cargo del validador de Python.
+- Prompt relevante (Diego): "la consulta_011 no tiene base documental para basar que se dicten o no los cursos, asi que debe ser needs_review, dame el cambio en el prompt para responder correctamente en estas logicas". Se separó "la base niega algo" de "la base no tiene la información" y se verificó repitiendo las 12 consultas.
+- Consideración: las respuestas del LLM no se tomaron como correctas por defecto. Cada cambio se validó con corridas reales y comparando los estados antes y después.
+
+### Pedido original
+
+> aplica los cambios en bitacora entonces registrando lo que conversamos para el 9 y 10 de diciembre
+
+### Cambios realizados
+
+- `docs/bitacora.md`: se agregaron las entradas del 9 y del 10 de diciembre.
+- `docs/bitacoraIA.md`: se agregaron esta entrada y la del 9 de diciembre.
+
+### Mensaje del commit
+
+`docs: bitácora 9 y 10 de diciembre`
+
+### Verificaciones realizadas
+
+- Corridas de `processor.py` contra el workflow publicado: el lote 006 a 010 fallaba con HTTP 500 hasta activar el auto-fix; después, 9 `resolved`, 3 `needs_review`, 0 `error`. Con el ajuste del prompt, en una corrida desde cero: 8 `resolved`, 4 `needs_review`, 0 `error`.
+- 36 pruebas unitarias ejecutadas con `python -m unittest`: todas pasan.
+- Se revisó el diff para comprobar que solo se agregaron líneas al final de las dos bitácoras.
+
+## 2026-12-10 · Resolución de los conflictos del PR #9
+
+### Pedido original
+
+> Resolvé los dos conflictos del PR #9. Dejá solo n8n/workflow\.json, conservá todas las entradas de la bitácora, corré las pruebas y subí el cambio a la rama del PR
+
+### Cambios realizados
+
+- Se incorporó `development` (`e50deff`) a `codex/tidyFolders`, la rama del PR #9. Se resolvió el conflicto de `workflow.json` conservando únicamente `n8n/workflow.json`. El contenido coincide con el que ya tenían ambas ramas.
+- Se conservaron las tres entradas de `docs/bitacoraIA.md` que ya estaban en la rama del PR y se agregaron las dos entradas de `development` antes de esta entrada. Se integró la versión de `docs/bitacora.md` de `development` sin editar su contenido.
+
+### Mensaje del commit
+
+`merge: resolver los conflictos del PR #9`
+
+### Verificaciones realizadas
+
+- `python -m unittest` pasó las 37 pruebas con Python 3.15.2.
+- Se compararon las bitácoras con los objetos de las ramas de origen y se comprobó que se conservaron todas las entradas. El JSON del workflow es válido, coincide con el de `development` y existe solo en `n8n/workflow.json`.
+- Docker Compose aceptó la configuración con `docker compose config --quiet`.

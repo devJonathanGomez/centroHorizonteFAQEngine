@@ -63,3 +63,41 @@
   - Jueves 10-dic: fecha estimada para terminar el desarrollo de cada tramo (cada responsable).
   - Viernes 11 y sábado 12-dic: pruebas y ajustes (equipo).
   - Domingo 13-dic: preparación de la presentación y la demo (equipo).
+
+### 9 de diciembre de 2026
+
+- **Fecha y participantes:** 9-dic. Diego Arce, Eliza Curbelo, Jonathan Gomez.
+- **Propósito de la sesión:** desarrollar cada tramo e integrarlo en `development`.
+- **Cambios realizados y evidencia asociada:**
+  - Jonathan subió `processor.py` y los módulos de lectura y envío (PR #4). Diego subió la validación, los errores y la persistencia del estado (PR #5). Eliza trabajó el workflow de n8n en su rama. Todo quedó mergeado en `development`.
+  - Qué va en cada archivo: `processor.py` orquesta los lotes, llama a n8n y registra los resultados; `consultas.py` lee el inbox y arma los lotes; `configuracion.py` carga `config.json` y `batch_size`; `validador.py` comprueba el contrato de 6 campos; `guardar_estado.py` carga y guarda `data/state.json`; `errores.py` define las excepciones; `http_client.py` viene dado.
+  - Pruebas unitarias del validador (`test_validador.py`) y del guardado del estado (`test_guardar_estado.py`): 36 casos que se ejecutan con `python -m unittest` desde la raíz. Cubren el contrato, la validación por lote, que no se reenvíen las consultas finalizadas, el reintento de las que están en `error`, el rechazo de sobrescribir un estado corrupto y un corte a mitad de escritura. Los esperados se definieron antes de ejecutar. También se probó `processor.py` contra un servidor local que simula n8n.
+- **Decisiones y motivos:**
+  - Modularizar el procesador por responsabilidad (lectura del inbox, configuración, validación, estado y errores), con `processor.py` como punto de entrada. Motivo: separar responsabilidades y facilitar el mantenimiento y las pruebas; un cambio en una parte, por ejemplo una regla del contrato, no obliga a tocar las demás. La consigna de la tarea 2 permite módulos adicionales. Se mantuvo el estilo simple de funciones.
+  - Validación: Python es la última barrera. El validador solo acepta o rechaza, junta todos los problemas de una respuesta y rechaza propiedades de más. No se exige `sources` no vacío en `needs_review`, porque la especificación lo permite. `validar_lote` revisa cada elemento de `results` por separado.
+  - Estado: `state.json` es un diccionario por id (6 campos más `attempts` y `updated_at`), con escritura atómica después de cada consulta. No se reenvían `resolved` ni `needs_review`; los `error` se reintentan una vez por ejecución. Si el estado está corrupto, el programa avisa, termina con código 1 y no lo sobrescribe.
+  - Se simplificaron la escritura con archivo temporal, la validación de la URL y la comprobación de tipos, y se evitó revalidar el contrato al cargar el estado.
+  - Lotes: enviar cada lote en un solo JSON, por el rate limit de Gemini.
+- **Uso de IA o ayuda externa y cómo se verificó:** asistencia en validaciones, en anticipar errores y en generar los archivos de pruebas. Diego revisó los casos y los esperados y los ejecutó antes del commit. El detalle está en `docs/bitacoraIA.md`.
+- **Próximos pasos y responsables:**
+  - Probar la integración entre Python y n8n (equipo).
+  - Revisar y actualizar las pruebas antes de pasar a producción (Diego).
+
+### 10 de diciembre de 2026
+
+- **Fecha y participantes:** 10-dic. Diego Arce, Eliza Curbelo, Jonathan Gomez.
+- **Propósito de la sesión:** probar el workflow publicado de punta a punta con las 12 consultas.
+- **Cambios realizados y evidencia asociada:**
+  - Se adaptaron en n8n la lectura, el parseo y el prompt para procesar el lote en una sola llamada a Gemini (PR #6 y PR #7).
+  - Se renombraron los nodos en español y se agregaron notas explicativas por etapa.
+  - Última corrida de punta a punta: 8 `resolved`, 4 `needs_review`, 0 `error`.
+- **Decisiones y motivos:**
+  - El workflow se había armado para una consulta por llamada, pero `processor.py` envía lotes (`{"queries":[{id,question}]}`) y espera `{"results":[...]}`. Se adaptó el workflow al lote. Esto se aparta de la especificación (un objeto por llamada) y se justificará en `docs/diseno.md`.
+  - Se reemplazó un nodo Code en JavaScript, sugerido por el LLM, por un nodo Edit Fields, porque JavaScript no es parte de lo visto en la certificación.
+  - Se ajustó el prompt para distinguir "la base niega algo" (`resolved`) de "la base no tiene la información" (`needs_review`).
+- **Dificultades y cómo se investigaron:**
+  - El lote de las consultas 006 a 010 fallaba con HTTP 500 porque el parser rechazaba la salida del modelo ("Model output doesn't fit required format"). Se corrigió activando el auto-fix con LLM en el nodo Basic LLM Chain.
+  - La consulta 011 (cursos presenciales en enero de 2027) salía `resolved` aunque la base no tiene información sobre eso. Con el ajuste del prompt pasó a `needs_review`, y se verificó repitiendo las 12 consultas.
+- **Uso de IA o ayuda externa y cómo se verificó:** comparación de la salida del workflow con el contrato de Python y ajuste de la política de estados. Cada cambio se validó con corridas reales y comparando los estados antes y después. El detalle está en `docs/bitacoraIA.md`.
+- **Material generado que se corrigió o descartó y motivo:** se descartó el nodo Code en JavaScript sugerido por el LLM, por no estar en el temario.
+- **Próximos pasos y responsables:** justificar los lotes en `docs/diseno.md` y completar `docs/pruebas.md`, el uso responsable de IA y el README (equipo).
