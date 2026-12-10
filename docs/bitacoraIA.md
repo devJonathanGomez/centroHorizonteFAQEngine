@@ -456,3 +456,163 @@ La IA se usó para revisar validaciones y anticipar errores, más que para gener
 - `python -m unittest` pasó las 37 pruebas con Python 3.15.2.
 - Se compararon las bitácoras con los objetos de las ramas de origen y se comprobó que se conservaron todas las entradas. El JSON del workflow es válido, coincide con el de `development` y existe solo en `n8n/workflow.json`.
 - Docker Compose aceptó la configuración con `docker compose config --quiet`.
+
+## 2026-12-10 · Mover los documentos del starter a docs/
+
+### Pedido original
+
+> ya tenemos la estructura de carpetas del repositorio en la rama development hagamos una rama de doc: readme.md pruebas.md y orden de files. En esta rama vamos a tener el commit por este docu de readme, pero antes debemos mover a docs los siguientes archivos: README.md, criterios_evaluacion.md, especificacion_tecnica.md, guia_de_inicio.md que ya estan en la rama development sueltos pasemoslo a la carpeta docs. El readme este nuevo queda en la raiz del repo como estaba este que movemos
+
+### Cambios realizados
+
+- Se creó la rama `feature/docs` desde `development` actualizada (`5b48f3a`).
+- Se movieron con `git mv`, sin editar su contenido, `README.md`, `criterios_evaluacion.md`, `especificacion_tecnica.md` y `guia_de_inicio.md` desde la raíz a `docs/`.
+- El README del starter queda en `docs/README.md` como referencia de la consigna. La raíz recibirá el README de la solución en el próximo commit de esta rama.
+- No se editaron `AGENTS.md` ni `docs/bitacora.md`, porque requieren un pedido explícito.
+- Enlaces que quedaron rotos y no se corrigieron en este commit:
+  - `AGENTS.md:3`: `especificacion_tecnica.md`, `criterios_evaluacion.md` y `guia_de_inicio.md` apuntan a la raíz; ahora están en `docs/`.
+  - `docs/README.md:21-23`: `centro_horizonte/`, `n8n/workflow.json` y `tests/` se resuelven relativos a `docs/`.
+  - `docs/README.md:43`: `n8n/workflow.json`, mismo motivo.
+  - Los enlaces entre los documentos movidos siguen funcionando porque quedaron juntos en `docs/`.
+
+### Mensaje del commit
+
+`docs: mover documentos del starter a docs/`
+
+### Verificaciones realizadas
+
+- `git pull --ff-only` de `development` fue fast-forward y el árbol de trabajo estaba limpio antes de empezar.
+- `git status` muestra los cuatro archivos como renombrados al 100 %.
+- `git grep` de los cuatro nombres y una comprobación de los enlaces relativos de los archivos movidos y de `AGENTS.md` identificaron los enlaces rotos listados arriba.
+- Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · README de la solución
+
+### Pedido original
+
+> ya tenemos la estructura de carpetas del repositorio en la rama development hagamos una rama de doc: readme.md pruebas.md y orden de files. En esta rama vamos a tener el commit por este docu de readme [...] El readme este nuevo queda en la raiz del repo como estaba este que movemos, y luego te agrego desde otro hilo el doc de pruebas.
+
+### Cambios realizados
+
+- `README.md` nuevo en la raíz, basado en el borrador revisado en el hilo: qué hace y qué no hace el sistema, arquitectura (diagrama Mermaid y tabla de responsabilidades), estructura del repositorio, requisitos, instalación, uso, formato de entrada y salida, archivo de estado, manejo de errores, pruebas, uso responsable de IA, limitaciones y enlaces a la documentación.
+- Se completaron los datos que el borrador dejaba marcados para verificar en el código:
+  - `centro_horizonte/estado.py`: define `cargar_o_crear_estado` y `es_pendiente`, pero `git grep` muestra que ningún módulo lo importa. Se lo describe como versión anterior sin uso por ahora, reemplazada por `guardar_estado.py`.
+  - `config.json`: `processor.py` lo busca en `RUTA_CONFIGURACION = Path(__file__).resolve().parent.parent / "config.json"`, es decir en la raíz del repositorio, y resuelve `inbox_dir` y `state_file` desde esa carpeta. Los comandos `cp` y `Copy-Item` en la raíz quedaron como estaban.
+  - Comando de ejecución: `python3 -m centro_horizonte.processor` (macOS/Linux) y `python -m centro_horizonte.processor` (Windows). Se aclaró que `python centro_horizonte/processor.py` falla por las importaciones relativas.
+  - Pruebas: `python3 -m unittest -v` / `python -m unittest -v`, con la cantidad de pruebas y lo que cubre `test_arranque.py`.
+- La tabla de estructura y el diagrama coinciden con el árbol de `feature/docs`; no hubo que corregirlos.
+- Quedan dos enlaces a archivos que todavía no existen: `docs/pruebas.md` (llega desde otro hilo) y `presentacion/README.md`.
+
+### Mensaje del commit
+
+`docs: agregar README de la solución`
+
+### Verificaciones realizadas
+
+- `python3 -m unittest -v` y `python3 -m unittest discover -s tests -v` con Python 3.15.2: `Ran 37 tests ... OK` en ambos casos.
+- `python3 centro_horizonte/processor.py` termina con `ImportError: attempted relative import with no known parent package`, lo que confirma que hay que ejecutarlo como módulo.
+- Se ejecutó `python3 -m centro_horizonte.processor` sin n8n en una copia temporal fuera del repositorio, con una consulta sintética y un Webhook inaccesible: `Resumen: 0 resolved, 0 needs_review, 1 error.`, y el estado registró el error de conexión rechazada. No se crearon archivos en el repositorio.
+- `grep` confirmó que no queda ningún marcador `{{VERIFICAR` en `README.md`. Los enlaces relativos apuntan a archivos existentes, salvo los dos pendientes indicados arriba.
+- Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · Referencias de AGENTS.md a docs/
+
+### Pedido original
+
+> edita agents.md para actualizar las referencias y luego commitea este document (sin agregar a claude como asistente en el commit) y tomemeos del hilo del docs de pruebas.md el archivo para hacer otro commit (en realidad dile que lo commitee quitando la referencia a claude. Tambien debemos hacer el registro en las bitácoras por estos los archivos de esta rama qeu creamos y por el reordenamiento de las carpetas que hizo Jonathan
+
+### Cambios realizados
+
+- `AGENTS.md`: los enlaces a la especificación técnica, los criterios de evaluación y la guía de inicio ahora apuntan a `docs/especificacion_tecnica.md`, `docs/criterios_evaluacion.md` y `docs/guia_de_inicio.md`, donde quedaron después del commit `26bf50f`. No se cambió ningún otro texto.
+- A pedido de Diego, el mensaje del commit no incluye la línea de coautoría del asistente.
+- `docs/pruebas.md` se commitea por separado desde su propio hilo. La entrada de `docs/bitacora.md` sobre esta rama y el reordenamiento de carpetas de Jonathan se propone aparte, porque ese archivo requiere confirmación antes de editarlo.
+
+### Mensaje del commit
+
+`docs: actualizar las referencias de AGENTS.md a docs/`
+
+### Verificaciones realizadas
+
+- Los cuatro enlaces relativos de `AGENTS.md` apuntan a archivos existentes.
+- El diff de `AGENTS.md` cambia solo la línea 3; el de `docs/bitacoraIA.md` solo agrega líneas al final.
+- Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · Registro de pruebas (docs/pruebas.md)
+
+Autor: Diego Arce, con asistencia de IA. Diego revisó los resultados esperados y los obtenidos.
+
+### Pedido original
+
+> mientras en otro hilo hagamos el pruebas.md teniendo como referencia lo que dice https://utec.hbtn.io/projects/4263?task_index=5, y todas las pruebas que fuimos creando y ejecutando en los hilos
+
+> bien, ahora puedes leer de nuevo la rama development que ya tiene las rutas corregidas, y realiza las pruebas que estén faltando para replantear el documento de pruebas
+
+### Cambios realizados
+
+- `docs/pruebas.md` (nuevo): registro de pruebas con el entorno, el procedimiento para repetirlas, los casos con el resultado esperado antes de ejecutar y el observado, la comparación de las mejoras y las limitaciones.
+  - Pruebas sobre `development` (`5b48f3a`): 37 pruebas unitarias OK y 12 consultas públicas con 8 `resolved`, 4 `needs_review` y 0 `error`.
+  - Casos propios 013 a 016: fuera de alcance, inyección de instrucciones, consulta ambigua y gestión humana. La 015 («¿Cuánto cuesta?») falla porque queda `resolved` cuando se esperaba `needs_review`. Se registra como caso fallido; el ajuste del prompt se trabaja en una rama aparte.
+  - Comprobaciones técnicas: consulta vacía, persistencia entre ejecuciones, respuestas que incumplen el contrato (por elemento y en la envoltura), estado corrupto, fallo de conexión con n8n y su recuperación, corte a mitad de escritura y el HTTP 500 real del workflow.
+  - Comparación de las corridas 1 a 4 de las 12 consultas públicas: sin auto-fix (6/1/5), con auto-fix (9/3/0), con el prompt que separa negación de ausencia de información (8/4/0) y la repetición sobre `development` (8/4/0).
+- `docs/bitacoraIA.md`: esta entrada.
+
+### Mensaje del commit
+
+`docs: registrar pruebas y comparación antes/después`
+
+### Verificaciones realizadas
+
+- Se comprobó la suma sha256 de `docs/pruebas.md` contra la del documento revisado (`0eb17b1c…`).
+- Se revisó el diff preparado: solo agrega `docs/pruebas.md` y esta entrada al final de la bitácora.
+
+## 2026-12-10 · Registro en la bitácora de la reorganización y de la rama de documentación
+
+### Pedido original
+
+> edita agents.md para actualizar las referencias y luego commitea este document (sin agregar a claude como asistente en el commit) [...] Tambien debemos hacer el registro en las bitácoras por estos los archivos de esta rama qeu creamos y por el reordenamiento de las carpetas que hizo Jonathan
+
+Confirmación de Diego sobre la entrada propuesta para `docs/bitacora.md` y la limpieza de los mensajes de commit: "Sí, las dos cosas".
+
+### Cambios realizados
+
+- `docs/bitacora.md`: se agregó al final el bloque "10 de diciembre de 2026 (tarde): estructura del repositorio y documentación", con la reorganización de carpetas de Jonathan (`75daff9`, PR #9) y los cambios de la rama `feature/docs`. Se quitó de los próximos pasos sumar `docs/pruebas.md`, porque ya está en la rama.
+- Se reescribieron, sin cambiar su contenido ni su orden, los mensajes de los commits de `feature/docs` para quitar las líneas de coautoría del asistente. Los hashes cambiaron: `26bf50f` → `7e0435c`, `c799592` → `7d7437f`, `0001b8f` → `1a61e64`, `4ba74b7` → `b40396b`. La rama no estaba publicada en `origin`.
+- Las entradas previas de las bitácoras citan los hashes anteriores; corresponden a los nuevos indicados arriba.
+
+### Mensaje del commit
+
+`docs: registrar en la bitácora la reorganización y la rama de documentación`
+
+### Verificaciones realizadas
+
+- `git ls-remote --heads origin feature/docs` no devolvió nada antes de reescribir.
+- `git diff 4ba74b7 feature/docs` quedó vacío después de reescribir: el contenido no cambió.
+- `git log --format=%B development..feature/docs` no contiene ninguna mención al asistente.
+- El diff de `docs/bitacora.md` y de `docs/bitacoraIA.md` solo agrega líneas al final. Se revisó `git diff --cached --stat` antes del commit.
+
+## 2026-12-10 · Registro de la mejora de consultas ambiguas en las pruebas
+
+Autor: Diego Arce, con asistencia de IA. Diego revisó los resultados contra la base y la especificación.
+
+### Pedido original
+
+Agregar a `docs/pruebas.md` la mejora de consultas ambiguas y registrarla en la bitácora enmendando el último commit, sin publicar la rama. Confirmación de Diego: "dale".
+
+### Cambios realizados
+
+- `docs/pruebas.md`: se agregó la "Modificación 3: consultas ambiguas".
+  - Corrida 5 del 10-dic (17:01 a 17:02) con una copia del workflow en el webhook `consultas-fix015`, sin tocar el workflow publicado. 16 consultas (12 públicas y los casos propios 013 a 016): 9 `resolved`, 7 `needs_review` y 0 `error`. Las 12 públicas quedan en 8/4/0, igual que la línea de base mejorada.
+  - Antes y después: la 015 ("¿Cuánto cuesta?") pasó de `resolved` a `needs_review`; la 012 ahora informa en `reason` las duraciones de los tres cursos; no hubo regresiones.
+  - Se actualizaron los casos fallidos conservados y las limitaciones (012 y 015 marcadas como corregidas, y la decisión de derivación incorrecta acotada a antes de la modificación 3).
+- El cambio del prompt está en la rama `fix/prompt-consultas-ambiguas` (`6dc9f38`). Queda pendiente integrarlo a `development` y publicarlo en n8n.
+- `docs/bitacoraIA.md`: esta entrada, sumada con `git commit --amend` al commit de `docs/pruebas.md`, que no estaba publicado en `origin`.
+
+### Mensaje del commit
+
+`docs: agregar a pruebas la mejora de consultas ambiguas`
+
+### Verificaciones realizadas
+
+- Antes de enmendar: rama `feature/docs`, árbol limpio, HEAD `e5c96ef` sin publicar (`git branch -r --contains HEAD` vacío).
+- Se revisó el diff de `docs/pruebas.md` del commit contra los datos registrados en esta entrada.
+- El diff de `docs/bitacoraIA.md` solo agrega líneas al final. Se revisó `git diff --cached --stat` antes de enmendar.

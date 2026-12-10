@@ -1,6 +1,6 @@
 # Guía de trabajo del Centro Horizonte
 
-Este proyecto es la entrega final de un certificado en IA. El equipo debe poder explicar el código, el workflow y las decisiones durante la defensa. Tomá como referencia la consigna de la plataforma, la [especificación técnica](especificacion_tecnica.md) y los [criterios de evaluación](criterios_evaluacion.md). Para preparar el entorno, seguí la [guía de inicio](guia_de_inicio.md).
+Este proyecto es la entrega final de un certificado en IA. El equipo debe poder explicar el código, el workflow y las decisiones durante la defensa. Tomá como referencia la consigna de la plataforma, la [especificación técnica](docs/especificacion_tecnica.md) y los [criterios de evaluación](docs/criterios_evaluacion.md). Para preparar el entorno, seguí la [guía de inicio](docs/guia_de_inicio.md).
 
 ## Trabajo por iteraciones
 
