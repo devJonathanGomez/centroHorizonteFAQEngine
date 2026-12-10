@@ -60,8 +60,8 @@ flowchart LR
 
 | Componente | Hace | No hace |
 |---|---|---|
-| Python (`processor.py`) | Lee `inbox/`, carga y guarda `state.json`, decide qué consultas enviar, llama al Webhook con `call_n8n`, valida el contrato, registra los errores técnicos | Decidir si una consulta se resuelve o se deriva; leer la base documental |
-| n8n (`workflow.json`) | Recibe `{id, question}`, lee la base documental, invoca a Gemini, normaliza el resultado y lo devuelve por HTTP | Escribir archivos; guardar estado |
+| Python (`centro_horizonte/processor.py`) | Lee `inbox/`, carga y guarda `state.json`, decide qué consultas enviar, llama al Webhook con `call_n8n`, valida el contrato, registra los errores técnicos | Decidir si una consulta se resuelve o se deriva; leer la base documental |
+| n8n (`n8n/workflow.json`) | Recibe `{id, question}`, lee la base documental, invoca a Gemini, normaliza el resultado y lo devuelve por HTTP | Escribir archivos; guardar estado |
 | Gemini | Elige la categoría principal, decide `resolved` o `needs_review`, redacta `answer` o `reason` y lista las fuentes usadas | Inventar datos que no estén en la base |
 
 ### Estados

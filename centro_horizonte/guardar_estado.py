@@ -4,7 +4,7 @@ import json
 import os
 from datetime import datetime
 
-from errores import ErrorEstadoCorrupto
+from .errores import ErrorEstadoCorrupto
 
 ESTADOS_FINALES = frozenset({"resolved", "needs_review"})
 CAMPOS_RESULTADO = ("id", "category", "status", "answer", "reason", "sources")

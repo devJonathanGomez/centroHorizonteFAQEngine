@@ -1,6 +1,6 @@
 """Validación del contrato de respuesta de n8n (última barrera antes de guardar)."""
 
-from errores import ErrorContrato
+from .errores import ErrorContrato
 
 CATEGORIAS = frozenset({
     "institucion", "cursos", "inscripciones", "horarios",

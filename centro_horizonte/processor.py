@@ -3,15 +3,15 @@
 import sys
 from pathlib import Path
 
-from guardar_estado import GuardarEstado
-from configuracion import cargar_configuracion
-from consultas import formar_lotes, leer_consulta, listar_archivos_consultas
-from errores import ErrorContrato, ErrorEstadoCorrupto
-from http_client import WebhookError, call_n8n
-from validador import ValidadorContrato
+from .configuracion import cargar_configuracion
+from .consultas import formar_lotes, leer_consulta, listar_archivos_consultas
+from .errores import ErrorContrato, ErrorEstadoCorrupto
+from .guardar_estado import GuardarEstado
+from .http_client import WebhookError, call_n8n
+from .validador import ValidadorContrato
 
 
-RUTA_CONFIGURACION = Path(__file__).resolve().with_name("config.json")
+RUTA_CONFIGURACION = Path(__file__).resolve().parent.parent / "config.json"
 
 
 def preparar_lote(lote, guardar):

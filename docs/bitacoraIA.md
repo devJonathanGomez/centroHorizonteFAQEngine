@@ -326,6 +326,77 @@ Se agregaron las pruebas unitarias de los módulos del commit anterior, escritas
 - Las 36 pruebas pasan desde la raíz del repositorio con Python 3.10.
 - Pendiente: ejecutarlas con Python 3.11 o posterior y documentar los casos y resultados esperados en `docs/pruebas.md`.
 
+## 2026-12-10 · Organización del procesador, el workflow y las pruebas
+
+### Pedido original
+
+> Sí, aplicá esa estructura de carpetas. Ajustá los imports y el README, verificá el nuevo comando de arranque y corré las pruebas. Crea nuevas pruebas segun lo consideres nesesario
+
+### Cambios realizados
+
+- Se creó `centro_horizonte/__init__.py` y se movieron al paquete `configuracion.py`, `consultas.py`, `errores.py`, `estado.py`, `guardar_estado.py`, `http_client.py`, `processor.py` y `validador.py`. `processor.py`, `guardar_estado.py` y `validador.py` usan imports relativos al paquete. El punto de entrada busca `config.json` en la raíz del repositorio para conservar las rutas relativas de `inbox/` y `data/`.
+- Se trasladó `workflow.json` a `n8n/workflow.json` con el mismo contenido. `compose.yaml` y `config.example.json` quedaron en la raíz, donde el montaje de `knowledge/` y la configuración de ejemplo siguen apuntando a las carpetas existentes.
+- Se movieron `test_guardar_estado.py` y `test_validador.py` a `tests/`. Se actualizaron los imports y la referencia simulada a `os.replace`. Se agregó `tests/__init__.py` para conservar el descubrimiento desde la raíz con `python -m unittest`.
+- La nueva prueba `tests/test_arranque.py` ejecuta el módulo como un proceso independiente en una copia temporal. Parte de `config.example.json`, un inbox vacío y un estado sintético. Comprueba el código de salida, la lectura del estado y el resumen sin necesidad de una conexión a n8n.
+- `README.md` documenta las carpetas, la importación del workflow, los comandos de arranque y pruebas, y el resumen en consola que emite el procesador actual. `docs/diseno.md` identifica el procesador y el workflow con sus nuevas rutas.
+
+### Mensaje del commit
+
+`refactor: organizar el procesador, el workflow y las pruebas`
+
+### Verificaciones realizadas
+
+- `python -m unittest` pasó las 37 pruebas con Python 3.15.2. Se corrigió la referencia a `guardar_estado` que la primera corrida detectó en el mock de escritura.
+- `python -m centro_horizonte.processor` terminó con código 0 dentro de la prueba de arranque. Leyó `config.json` desde la raíz de la copia temporal, encontró el inbox vacío y mostró `1 resolved` a partir del estado precargado.
+- El workflow conservó el mismo hash de Git, se leyó como JSON válido y `docker compose config --quiet` aceptó la configuración.
+- Quedó pendiente la prueba integrada con una instancia activa de n8n y Gemini.
+
+## 2026-12-10 · Prueba integrada con n8n y Gemini
+
+### Pedido original
+
+> Ahora hacé la prueba integrada con n8n y Gemini usando las consultas sintéticas. Verificá que el procesador guarde los resultados y que al correrlo de nuevo no reenvíe las consultas finalizadas.
+
+### Procedimiento y decisiones
+
+- Se importó una copia local de `n8n/workflow.json` en n8n 2.46.5 porque el borrador que ya existía difería del archivo versionado. La copia usó la credencial local de `gemini-3.5-flash-lite` y una ruta de webhook exclusiva para esta prueba. El procesador se ejecutó con copias temporales de los archivos de entrada, configuración y estado.
+- Se enviaron las doce consultas de `inbox/` en un POST por pasada, con el tamaño de lote de 15 que estaba configurado localmente. Se midieron los POST, los estados escritos y el número de intentos.
+- Para aislar el guardado y el descarte de consultas finalizadas, se hizo un control con un adaptador HTTP temporal. Envió las consultas de a una al mismo n8n real y reunió las respuestas de Gemini bajo `results`. Se usaron `consulta_001` y una consulta sintética adicional fuera de alcance.
+- `docs/bitacoraIA.md` reúne la evidencia de esta iteración. El adaptador, el estado y la configuración de prueba se usaron solo durante la ejecución.
+
+### Mensaje del commit
+
+`docs: registrar la prueba integrada con n8n y Gemini`
+
+### Verificaciones realizadas
+
+- Primera pasada directa: un POST con doce consultas, HTTP 200 y doce registros `error` con un intento cada uno. El validador indicó que la respuesta del lote carecía de la lista `results`.
+- Segunda pasada directa: un POST con las mismas doce consultas, HTTP 200 y doce registros `error` con dos intentos cada uno. La prueba directa no llegó a generar estados finales.
+- Se envió `consulta_001` con la estructura individual `{id, question}`. El mismo webhook devolvió HTTP 200 y un resultado `resolved` que pasó la validación del contrato individual.
+- En el control con el adaptador temporal, el procesador guardó `consulta_001` como `resolved` y la consulta fuera de alcance como `needs_review`, ambas con un intento. Se compararon los campos persistidos con las respuestas reales recibidas. La segunda pasada hizo cero POST y el archivo de estado quedó idéntico byte por byte.
+- Pasaron las 37 pruebas con `python -m unittest`. Se despublicó la copia local de prueba y, tras comprobar que no había otros workflows activos ni ejecuciones en curso, se reinició n8n para retirar el registro del webhook. El servicio volvió a responder HTTP 200 y no quedó registrado el webhook temporal.
+- Pendiente para la integración directa: el procesador intercambia lotes con `queries` y `results`, mientras que el workflow exportado lee `id` y `question` del cuerpo y devuelve un resultado individual.
+
+## 2026-12-10 · Aplicación local del merge del PR #7
+
+### Pedido original
+
+> 1d005589e04cccd7eca4763560740ce8111ba5de aplica los cambios de este commit a mi rama local
+
+### Cambios realizados
+
+- Se aplicó a `codex/tidyFolders` el delta del merge `1d005589e04cccd7eca4763560740ce8111ba5de` respecto de su primer padre, `3848a48`, que pertenece al historial de la rama local. Git incorporó el cambio en `n8n/workflow.json`, la ubicación del workflow después de la reorganización, sin conflictos.
+- Se agregó esta entrada a `docs/bitacoraIA.md` para registrar el origen y la verificación. El mensaje del commit identifica el merge de origen.
+
+### Mensaje del commit
+
+`chore: aplicar cambios del workflow del PR #7`
+
+### Verificaciones realizadas
+
+- El archivo `n8n/workflow.json` aplicado y preparado coincide byte por byte, según el objeto de Git, con `workflow.json` del merge solicitado. El JSON contiene 13 nodos y quedó una única copia del workflow en el repositorio.
+- `python -m unittest` pasó las 37 pruebas y el diff preparado pasó `git diff --cached --check`. La verificación de esta iteración cubrió la aplicación del merge y las pruebas locales.
+
 ## 2026-12-09 · Uso de IA en el desarrollo del 9 de diciembre
 
 ### Resumen
@@ -364,3 +435,24 @@ La IA se usó para revisar validaciones y anticipar errores, más que para gener
 - Corridas de `processor.py` contra el workflow publicado: el lote 006 a 010 fallaba con HTTP 500 hasta activar el auto-fix; después, 9 `resolved`, 3 `needs_review`, 0 `error`. Con el ajuste del prompt, en una corrida desde cero: 8 `resolved`, 4 `needs_review`, 0 `error`.
 - 36 pruebas unitarias ejecutadas con `python -m unittest`: todas pasan.
 - Se revisó el diff para comprobar que solo se agregaron líneas al final de las dos bitácoras.
+
+## 2026-12-10 · Resolución de los conflictos del PR #9
+
+### Pedido original
+
+> Resolvé los dos conflictos del PR #9. Dejá solo n8n/workflow\.json, conservá todas las entradas de la bitácora, corré las pruebas y subí el cambio a la rama del PR
+
+### Cambios realizados
+
+- Se incorporó `development` (`e50deff`) a `codex/tidyFolders`, la rama del PR #9. Se resolvió el conflicto de `workflow.json` conservando únicamente `n8n/workflow.json`. El contenido coincide con el que ya tenían ambas ramas.
+- Se conservaron las tres entradas de `docs/bitacoraIA.md` que ya estaban en la rama del PR y se agregaron las dos entradas de `development` antes de esta entrada. Se integró la versión de `docs/bitacora.md` de `development` sin editar su contenido.
+
+### Mensaje del commit
+
+`merge: resolver los conflictos del PR #9`
+
+### Verificaciones realizadas
+
+- `python -m unittest` pasó las 37 pruebas con Python 3.15.2.
+- Se compararon las bitácoras con los objetos de las ramas de origen y se comprobó que se conservaron todas las entradas. El JSON del workflow es válido, coincide con el de `development` y existe solo en `n8n/workflow.json`.
+- Docker Compose aceptó la configuración con `docker compose config --quiet`.
