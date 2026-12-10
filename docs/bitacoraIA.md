@@ -376,3 +376,23 @@ Se agregaron las pruebas unitarias de los módulos del commit anterior, escritas
 - En el control con el adaptador temporal, el procesador guardó `consulta_001` como `resolved` y la consulta fuera de alcance como `needs_review`, ambas con un intento. Se compararon los campos persistidos con las respuestas reales recibidas. La segunda pasada hizo cero POST y el archivo de estado quedó idéntico byte por byte.
 - Pasaron las 37 pruebas con `python -m unittest`. Se despublicó la copia local de prueba y, tras comprobar que no había otros workflows activos ni ejecuciones en curso, se reinició n8n para retirar el registro del webhook. El servicio volvió a responder HTTP 200 y no quedó registrado el webhook temporal.
 - Pendiente para la integración directa: el procesador intercambia lotes con `queries` y `results`, mientras que el workflow exportado lee `id` y `question` del cuerpo y devuelve un resultado individual.
+
+## 2026-12-10 · Aplicación local del merge del PR #7
+
+### Pedido original
+
+> 1d005589e04cccd7eca4763560740ce8111ba5de aplica los cambios de este commit a mi rama local
+
+### Cambios realizados
+
+- Se aplicó a `codex/tidyFolders` el delta del merge `1d005589e04cccd7eca4763560740ce8111ba5de` respecto de su primer padre, `3848a48`, que pertenece al historial de la rama local. Git incorporó el cambio en `n8n/workflow.json`, la ubicación del workflow después de la reorganización, sin conflictos.
+- Se agregó esta entrada a `docs/bitacoraIA.md` para registrar el origen y la verificación. El mensaje del commit identifica el merge de origen.
+
+### Mensaje del commit
+
+`chore: aplicar cambios del workflow del PR #7`
+
+### Verificaciones realizadas
+
+- El archivo `n8n/workflow.json` aplicado y preparado coincide byte por byte, según el objeto de Git, con `workflow.json` del merge solicitado. El JSON contiene 13 nodos y quedó una única copia del workflow en el repositorio.
+- `python -m unittest` pasó las 37 pruebas y el diff preparado pasó `git diff --cached --check`. La verificación de esta iteración cubrió la aplicación del merge y las pruebas locales.
