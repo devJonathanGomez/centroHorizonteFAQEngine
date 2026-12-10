@@ -456,3 +456,32 @@ La IA se usó para revisar validaciones y anticipar errores, más que para gener
 - `python -m unittest` pasó las 37 pruebas con Python 3.15.2.
 - Se compararon las bitácoras con los objetos de las ramas de origen y se comprobó que se conservaron todas las entradas. El JSON del workflow es válido, coincide con el de `development` y existe solo en `n8n/workflow.json`.
 - Docker Compose aceptó la configuración con `docker compose config --quiet`.
+
+## 2026-12-10 · Mover los documentos del starter a docs/
+
+### Pedido original
+
+> ya tenemos la estructura de carpetas del repositorio en la rama development hagamos una rama de doc: readme.md pruebas.md y orden de files. En esta rama vamos a tener el commit por este docu de readme, pero antes debemos mover a docs los siguientes archivos: README.md, criterios_evaluacion.md, especificacion_tecnica.md, guia_de_inicio.md que ya estan en la rama development sueltos pasemoslo a la carpeta docs. El readme este nuevo queda en la raiz del repo como estaba este que movemos
+
+### Cambios realizados
+
+- Se creó la rama `feature/docs` desde `development` actualizada (`5b48f3a`).
+- Se movieron con `git mv`, sin editar su contenido, `README.md`, `criterios_evaluacion.md`, `especificacion_tecnica.md` y `guia_de_inicio.md` desde la raíz a `docs/`.
+- El README del starter queda en `docs/README.md` como referencia de la consigna. La raíz recibirá el README de la solución en el próximo commit de esta rama.
+- No se editaron `AGENTS.md` ni `docs/bitacora.md`, porque requieren un pedido explícito.
+- Enlaces que quedaron rotos y no se corrigieron en este commit:
+  - `AGENTS.md:3`: `especificacion_tecnica.md`, `criterios_evaluacion.md` y `guia_de_inicio.md` apuntan a la raíz; ahora están en `docs/`.
+  - `docs/README.md:21-23`: `centro_horizonte/`, `n8n/workflow.json` y `tests/` se resuelven relativos a `docs/`.
+  - `docs/README.md:43`: `n8n/workflow.json`, mismo motivo.
+  - Los enlaces entre los documentos movidos siguen funcionando porque quedaron juntos en `docs/`.
+
+### Mensaje del commit
+
+`docs: mover documentos del starter a docs/`
+
+### Verificaciones realizadas
+
+- `git pull --ff-only` de `development` fue fast-forward y el árbol de trabajo estaba limpio antes de empezar.
+- `git status` muestra los cuatro archivos como renombrados al 100 %.
+- `git grep` de los cuatro nombres y una comprobación de los enlaces relativos de los archivos movidos y de `AGENTS.md` identificaron los enlaces rotos listados arriba.
+- Se revisó `git diff --cached --stat` antes del commit.
