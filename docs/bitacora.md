@@ -101,3 +101,18 @@
 - **Uso de IA o ayuda externa y cómo se verificó:** comparación de la salida del workflow con el contrato de Python y ajuste de la política de estados. Cada cambio se validó con corridas reales y comparando los estados antes y después. El detalle está en `docs/bitacoraIA.md`.
 - **Material generado que se corrigió o descartó y motivo:** se descartó el nodo Code en JavaScript sugerido por el LLM, por no estar en el temario.
 - **Próximos pasos y responsables:** justificar los lotes en `docs/diseno.md` y completar `docs/pruebas.md`, el uso responsable de IA y el README (equipo).
+
+### 10 de diciembre de 2026 (tarde): estructura del repositorio y documentación
+
+- **Fecha y participantes:** 10-dic. Diego Arce, Jonathan Gomez.
+- **Propósito de la sesión:** ordenar las carpetas del repositorio y preparar la documentación de la solución.
+- **Cambios realizados y evidencia asociada:**
+  - Jonathan reorganizó el código (commit `75daff9`, PR #9): los módulos de Python pasaron al paquete `centro_horizonte/`, el workflow a `n8n/workflow.json` y las pruebas a `tests/`. Agregó `tests/test_arranque.py`, que comprueba el arranque con `python -m centro_horizonte.processor`. Integró los cambios del workflow del PR #7 y resolvió los conflictos del PR #9 (`2bdcfb4`, `9381329`).
+  - Diego creó la rama `feature/docs`: movió a `docs/` los documentos de la cátedra (`README.md` original, `especificacion_tecnica.md`, `criterios_evaluacion.md`, `guia_de_inicio.md`), agregó el README de la solución en la raíz y actualizó los enlaces de `AGENTS.md`.
+  - `python -m unittest`: 37 pruebas, todas pasan.
+- **Decisiones y motivos:**
+  - Separar el código en un paquete, el workflow y las pruebas en carpetas propias, para que la raíz muestre solo lo necesario para ejecutar el proyecto.
+  - El procesador se ejecuta como módulo y busca `config.json` en la raíz, así las rutas de `inbox/` y `data/` no cambian.
+  - El README de la raíz describe la aplicación; el README del starter queda en `docs/README.md` como referencia de la consigna.
+- **Uso de IA o ayuda externa y cómo se verificó:** asistencia para mover los archivos, redactar el README y comprobar en el código los comandos de ejecución y de pruebas. El detalle está en `docs/bitacoraIA.md`.
+- **Próximos pasos y responsables:** decidir qué hacer con `centro_horizonte/estado.py` (sin uso) y abrir el PR de `feature/docs` a `development` (equipo).

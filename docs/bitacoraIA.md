@@ -564,3 +564,28 @@ Autor: Diego Arce, con asistencia de IA. Diego revisó los resultados esperados 
 
 - Se comprobó la suma sha256 de `docs/pruebas.md` contra la del documento revisado (`0eb17b1c…`).
 - Se revisó el diff preparado: solo agrega `docs/pruebas.md` y esta entrada al final de la bitácora.
+
+## 2026-12-10 · Registro en la bitácora de la reorganización y de la rama de documentación
+
+### Pedido original
+
+> edita agents.md para actualizar las referencias y luego commitea este document (sin agregar a claude como asistente en el commit) [...] Tambien debemos hacer el registro en las bitácoras por estos los archivos de esta rama qeu creamos y por el reordenamiento de las carpetas que hizo Jonathan
+
+Confirmación de Diego sobre la entrada propuesta para `docs/bitacora.md` y la limpieza de los mensajes de commit: "Sí, las dos cosas".
+
+### Cambios realizados
+
+- `docs/bitacora.md`: se agregó al final el bloque "10 de diciembre de 2026 (tarde): estructura del repositorio y documentación", con la reorganización de carpetas de Jonathan (`75daff9`, PR #9) y los cambios de la rama `feature/docs`. Se quitó de los próximos pasos sumar `docs/pruebas.md`, porque ya está en la rama.
+- Se reescribieron, sin cambiar su contenido ni su orden, los mensajes de los commits de `feature/docs` para quitar las líneas de coautoría del asistente. Los hashes cambiaron: `26bf50f` → `7e0435c`, `c799592` → `7d7437f`, `0001b8f` → `1a61e64`, `4ba74b7` → `b40396b`. La rama no estaba publicada en `origin`.
+- Las entradas previas de las bitácoras citan los hashes anteriores; corresponden a los nuevos indicados arriba.
+
+### Mensaje del commit
+
+`docs: registrar en la bitácora la reorganización y la rama de documentación`
+
+### Verificaciones realizadas
+
+- `git ls-remote --heads origin feature/docs` no devolvió nada antes de reescribir.
+- `git diff 4ba74b7 feature/docs` quedó vacío después de reescribir: el contenido no cambió.
+- `git log --format=%B development..feature/docs` no contiene ninguna mención al asistente.
+- El diff de `docs/bitacora.md` y de `docs/bitacoraIA.md` solo agrega líneas al final. Se revisó `git diff --cached --stat` antes del commit.
