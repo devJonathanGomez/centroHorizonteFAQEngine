@@ -1068,3 +1068,13 @@ En los pedidos siguientes se definieron el formulario por QR, la cola en `inbox/
 - Se comprobó la carga de solo base, solo consultas y ambas, además de un ZIP sin archivos aplicables, el rechazo de archivos inválidos y la restauración de los archivos anteriores ante un fallo de escritura. Las pruebas usaron directorios temporales.
 - En Chrome se comprobó la alineación de los paneles con 0 y 40 consultas, el desplazamiento interno, la vista móvil y la visibilidad de los ejemplos solo en el chat. También se verificaron en JavaScript las fuentes, la fecha guardada y el formato de 24 horas.
 - Queda pendiente probar la demostración completa con un teléfono en la red local y el workflow real de n8n con Gemini.
+
+## 2026-12-11 — Acceso móvil al formulario
+
+Prompt: «no estoy pudiendo abrir la vista desde el qr con el mobil, ajsuta los comandos de las documentaciones para que sean comandos de linux, o ambos»
+
+Commit: Documentar el acceso móvil por QR y los comandos de Linux
+
+En presentacion/README.md se agregó el arranque con el entorno virtual de Linux junto al de PowerShell y se explicó cómo probar el enlace desde el móvil, elegir la interfaz de red y comprobar el acceso al puerto 8000. Se actualizaron los comandos del procesador y las pruebas en docs/README.md, las instrucciones de reproducción en docs/pruebas.md y los ejemplos de presentacion/presentacion_ch_faq.html. Se conservó la implementación existente porque ya admite compartir el formulario con una IPv4 explícita.
+
+Se verificó la opción --lan [IP] con la ayuda de la API desde .venv/bin/python. Pasaron las 37 pruebas con python3 -m unittest y git diff --check. Queda pendiente verificar la conexión desde el teléfono del usuario.

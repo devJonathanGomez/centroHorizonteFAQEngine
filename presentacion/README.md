@@ -32,7 +32,15 @@ La demo dura alrededor de 2:15, fuera de la presentación. Muestra lo que pide l
 
 ### Chat y panel QR
 
-Desde la raíz del proyecto, prepará n8n y `config.json` como se indica más abajo. En Windows podés iniciar la demostración interactiva con:
+Desde la raíz del proyecto, prepará n8n y `config.json` como se indica más abajo. En Linux, iniciá la API con el formulario compartido en la red local. Dejá la terminal abierta durante la demo.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r presentacion/requirements.txt
+.venv/bin/python -B -m centro_horizonte.api --lan
+```
+
+En Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
@@ -45,7 +53,15 @@ python -m venv .venv
 - **Procesar por lotes** ejecuta el procesador con `config.json`, incluyendo todas las consultas pendientes de `inbox_dir`. El panel muestra los resultados de las consultas QR en sus mismas filas, leyendo `state_file` (`data/state.json` por defecto). Si una consulta queda en error, el mismo botón permite reintentarla.
 - [Cargar ZIP](http://127.0.0.1:8000/cargar) reemplaza la base de conocimiento, las consultas o ambas desde la computadora anfitriona. El ZIP admite `knowledge/knowledge_base.md` o `knowledge_base.md` y archivos `inbox/*.txt` en UTF-8. Si contiene al menos una consulta, reemplaza todos los `.txt` del inbox configurado y descarta los resultados anteriores de las consultas afectadas. Una carpeta `inbox/` vacía deja las consultas existentes. Si el ZIP trae solo una parte, la otra se conserva.
 
-Si la detección de red elige otra interfaz, usá `--lan IP` con la IPv4 del adaptador Wi-Fi o Ethernet. Sin `--lan` podés probar el formulario con el enlace del panel en la misma computadora.
+Conectá el móvil a la misma red local que la computadora, abrí el panel en la computadora y escaneá el QR. Si no abre, escribí en el navegador del móvil la URL exacta que la terminal muestra como **Formulario compartido**.
+
+Si esa URL usa la IP de una VPN o de Docker, ejecutá `ip -br -4 addr` en Linux o `ipconfig` en Windows. Buscá la IPv4 de la interfaz Wi-Fi o Ethernet conectada a la red del móvil. Detené la API con Ctrl+C y repetí el comando de arranque agregando esa IP después de `--lan`. Por ejemplo, si tu dirección es `192.168.1.42`, en Linux ejecutá:
+
+```bash
+.venv/bin/python -B -m centro_horizonte.api --lan 192.168.1.42
+```
+
+Actualizá el panel y volvé a escanear. Si la URL compartida abre en la computadora pero el móvil sigue sin conectarse, comprobá que la red permita comunicación entre dispositivos y que el cortafuegos de la computadora permita conexiones TCP al puerto 8000 desde esa red.
 
 ### Preparación (antes de la defensa)
 
@@ -61,7 +77,7 @@ Si la detección de red elige otra interfaz, usá `--lan IP` con la IPv4 del ada
    ```
 3. Procesar de antemano las 12 consultas públicas para que `data/state.json` ya tenga sus resultados:
    ```text
-   python -m centro_horizonte.processor
+   python3 -m centro_horizonte.processor
    ```
    Si se corre otra vez, debe imprimir `No hay consultas pendientes.`.
 
@@ -72,7 +88,7 @@ Si la detección de red elige otra interfaz, usá `--lan IP` con la IPv4 del ada
    - `inbox/consulta_021.txt`: `¿Van a abrir cursos presenciales en enero de 2027?` (la base no tiene esa información: se espera `needs_review`).
 2. Ejecutar:
    ```text
-   python -m centro_horizonte.processor
+   python3 -m centro_horizonte.processor
    ```
    Las dos van en un solo lote y la ejecución tarda unos segundos.
 3. Mostrar los registros de `consulta_020` y `consulta_021` en `data/state.json`. En la 020 se ven `answer` y `sources`. En la 021 se ven `answer` en `null` y el motivo de la derivación en `reason`.
@@ -82,7 +98,7 @@ Si la detección de red elige otra interfaz, usá `--lan IP` con la IPv4 del ada
 1. Agregar `inbox/consulta_022.txt` con `¿Cuál es el correo de contacto?`.
 2. En `config.json`, cambiar el puerto de `webhook_url` a uno sin servicio:
    `"webhook_url": "http://127.0.0.1:5999/webhook/consultas"`
-3. Ejecutar `python -m centro_horizonte.processor`. La `consulta_022` queda en `error` con el motivo (`Connection refused`) y `attempts: 1`. Las demás no cambian.
+3. Ejecutar `python3 -m centro_horizonte.processor`. La `consulta_022` queda en `error` con el motivo (`Connection refused`) y `attempts: 1`. Las demás no cambian.
 4. Volver a poner el puerto `5678` en `webhook_url` y ejecutar de nuevo. Solo se reintenta la 022: pasa a `resolved` con `attempts: 2` y el resto no se reenvía.
 
 ### Plan B (sin red o sin n8n)
