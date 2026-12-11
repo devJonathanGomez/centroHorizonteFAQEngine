@@ -10,5 +10,3 @@ apikey*
 *.key
 credentials*.json
 database.sqlite*
-.github/
-Claude outputs/
