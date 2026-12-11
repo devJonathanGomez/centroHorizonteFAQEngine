@@ -17,11 +17,11 @@ No se registran claves: la credencial de Gemini vive solo en n8n.
 
 ### Cómo repetir las pruebas
 
-1. **Unitarias.** No usan n8n ni tocan `data/`. Desde la raíz se corre `python -m unittest -v`. Resultado esperado: 37 pruebas OK.
+1. **Unitarias.** No usan n8n ni tocan `data/`. Desde la raíz se corre `python3 -m unittest -v`. Resultado esperado: 37 pruebas OK.
 2. **Punta a punta.**
    ```text
    docker compose up -d --wait
-   python -m centro_horizonte.processor
+   python3 -m centro_horizonte.processor
    ```
    Para repetir las 12 consultas desde cero, primero se mueve `data/state.json` a una copia, porque el procesador no reenvía consultas `resolved` ni `needs_review`.
 3. **Pruebas que alteran archivos.** Los casos propios, las consultas vacías, el estado corrupto y los fallos se corren en un clon aparte del repositorio (`git clone … /tmp/ch_pruebas`), nunca sobre el estado de entrega. Antes de cada paso que modifica el estado se guarda una copia de respaldo.

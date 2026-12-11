@@ -1038,6 +1038,47 @@ Diego aprobó en el chat del proyecto ("Sí, agregala") sumar a `docs/pruebas.md
 - Los resultados de la prueba de humo con n8n simulado de esa ronda no quedan guardados en n8n. Se registraron como los informó la sesión que hizo la ronda.
 - `python3 -m unittest`: 37 pruebas OK.
 
+## 2026-12-11 · Frontend para el chat, la demostración por lotes y la carga de datos
+
+### Pedido original
+
+> es posible crear un archivo api.py dentro de centro_horizonte/ y que el frontend se comunique solo a travez de esta api, quiero qu al api este integrada el el proyecto pero sin modificar ningun archivo de los que ya existen, y aislar el frontend a una conexion con esa api unicamente
+
+En los pedidos siguientes se definieron el formulario por QR, la cola en `inbox/`, el disparo de lotes, la visualización de sus resultados, el diseño del panel y la carga de un ZIP. Se integró `origin/development` en la rama local antes de registrar estos cambios.
+
+### Pedido de publicación
+
+> crea el commit de `codex/frontend`  y haz puch del mismo
+
+### Mensaje del commit
+
+`feat: integrar frontend de consultas y carga de datos para la demo`
+
+### Cambios realizados
+
+- `centro_horizonte/api.py` sirve el frontend y las rutas de la demostración. El chat inmediato envía una consulta a n8n a través del cliente HTTP y devuelve su resultado validado. El formulario compartido por QR usa la misma API para guardar cada consulta como `qr-*.txt` sin procesarla en el momento. El panel del anfitrión dispara `processor.main` y combina las consultas QR con sus registros en el estado, incluyendo `updated_at`. Un bloqueo coordina las ejecuciones iniciadas desde la interfaz.
+- `presentacion/frontend/index.html` comparte la estructura del chat y el formulario de invitados. Los ejemplos están disponibles en el chat principal. `presentacion/frontend/qr.html` coloca el QR junto a la lista de consultas y resultados. `presentacion/frontend/chat.js` actualiza la lista, muestra la respuesta o su motivo de revisión, separa las fuentes con comas y presenta la fecha y hora de ejecución en formato de 24 horas. `presentacion/frontend/estilos.css` alinea ambos paneles con el ancho del encabezado, mantiene la misma altura que el chat en escritorio y los apila en pantallas angostas.
+- `presentacion/frontend/cargar.html` ofrece la carga de ZIP desde el equipo anfitrión. La importación y el reemplazo viven en `api.py`. La base y el inbox se reemplazan según los archivos que incluya el ZIP. Si trae consultas, se descartan los resultados previos de los identificadores afectados para que se procesen de nuevo. Se preparan temporales para restaurar los archivos previos ante fallos. El lector del ZIP, la cola y sus rutas web quedaron en un único módulo Python.
+- `presentacion/README.md` documenta cómo iniciar las tres vistas. `presentacion/requirements.txt` fija la dependencia de generación del QR. `.gitignore` excluye las consultas generadas por el QR y sus archivos temporales.
+
+### Verificaciones realizadas
+
+- Pasaron las 37 pruebas de Python, `node --check presentacion/frontend/chat.js` y `git diff --check`.
+- Las pruebas HTTP con un webhook sintético confirmaron el chat inmediato, el QR, el guardado de consultas, el procesamiento por lotes, la persistencia del estado, los reintentos y el rechazo de un segundo arranque simultáneo.
+- Se comprobó la carga de solo base, solo consultas y ambas, además de un ZIP sin archivos aplicables, el rechazo de archivos inválidos y la restauración de los archivos anteriores ante un fallo de escritura. Las pruebas usaron directorios temporales.
+- En Chrome se comprobó la alineación de los paneles con 0 y 40 consultas, el desplazamiento interno, la vista móvil y la visibilidad de los ejemplos solo en el chat. También se verificaron en JavaScript las fuentes, la fecha guardada y el formato de 24 horas.
+- Queda pendiente probar la demostración completa con un teléfono en la red local y el workflow real de n8n con Gemini.
+
+## 2026-12-11 — Acceso móvil al formulario
+
+Prompt: «no estoy pudiendo abrir la vista desde el qr con el mobil, ajsuta los comandos de las documentaciones para que sean comandos de linux, o ambos»
+
+Commit: Documentar el acceso móvil por QR y los comandos de Linux
+
+En presentacion/README.md se agregó el arranque con el entorno virtual de Linux junto al de PowerShell y se explicó cómo probar el enlace desde el móvil, elegir la interfaz de red y comprobar el acceso al puerto 8000. Se actualizaron los comandos del procesador y las pruebas en docs/README.md, las instrucciones de reproducción en docs/pruebas.md y los ejemplos de presentacion/presentacion_ch_faq.html. Se conservó la implementación existente porque ya admite compartir el formulario con una IPv4 explícita.
+
+Se verificó la opción --lan [IP] con la ayuda de la API desde .venv/bin/python. Pasaron las 37 pruebas con python3 -m unittest y git diff --check. Queda pendiente verificar la conexión desde el teléfono del usuario.
+
 ## 2026-12-11 · Presentación actualizada con las últimas pruebas
 
 Autor: Diego Arce, con asistencia de IA.
@@ -1067,3 +1108,24 @@ Autor: Diego Arce, con asistencia de IA.
 - La rama se creó desde `origin/development` recién traído (`56b558d`). La presentación no cambió en `development` después de ese commit.
 - `git diff --stat`: solo cambia `presentacion/presentacion_ch_faq.html` (12 líneas agregadas y 9 quitadas). El archivo contiene "Decidía antes de escribir" y `data-count="15"`.
 - `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Integración de development en codex/frontend
+
+### Pedido original
+
+> haz un pull desde origin/development hacia codex/frontend
+
+### Mensaje del commit
+
+`Merge origin/development into codex/frontend`
+
+### Cambios realizados
+
+- Se incorporó `origin/development` en `b501a16` mediante un merge para conservar los commits de la rama publicada.
+- Se resolvió el conflicto de `docs/bitacoraIA.md` conservando completas las entradas de ambas ramas. `presentacion/presentacion_ch_faq.html` incorporó automáticamente las últimas pruebas y decisiones de la presentación.
+
+### Verificaciones realizadas
+
+- Se comprobó que las entradas del conflicto coincidían con las versiones de Git antes de combinarlas.
+- Pasaron las 37 pruebas con `python3 -m unittest`. Se verificaron los marcadores de las últimas pruebas y los comandos con `python3` en el HTML.
+- Pasó `git diff --check`. No se abrió la presentación en un navegador.

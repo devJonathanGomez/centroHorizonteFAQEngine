@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080f">
+  <title>Centro Horizonte · Chat FAQ</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="marca">
+      <span class="marca-icono" aria-hidden="true"></span>
+      <span>Centro Horizonte <small>FAQ Engine</small></span>
+    </div>
+    <a class="modo" href="/qr" $ocultar_enlace><span aria-hidden="true"></span>Acceso por QR</a>
+  </header>
+
+  <main class="contenido">
+    <section class="presentacion" aria-labelledby="titulo">
+      <h1 id="titulo">Consultas al <span>Centro Horizonte</span></h1>
+      <p $ocultar_inmediato>Preguntá por cursos, inscripciones, horarios y certificaciones.</p>
+      <p $ocultar_por_lotes>Enviá una pregunta para el procesamiento por lotes de la demostración.</p>
+      <div class="orbita" aria-hidden="true">
+        <span class="orbita-anillo orbita-anillo-exterior">
+          <span class="orbita-punto orbita-punto-turquesa"></span>
+        </span>
+        <span class="orbita-anillo orbita-anillo-medio">
+          <span class="orbita-punto orbita-punto-ambar"></span>
+        </span>
+        <span class="orbita-anillo orbita-anillo-interior">
+          <span class="orbita-punto orbita-punto-violeta"></span>
+        </span>
+        <span class="orbita-nucleo"></span>
+      </div>
+    </section>
+
+    <section class="chat" aria-labelledby="$titulo_chat">
+      <header class="chat-encabezado">
+        <span class="avatar" aria-hidden="true"><span></span></span>
+        <h2 id="titulo-chat" $ocultar_inmediato>Asistente FAQ</h2>
+        <h2 id="titulo-formulario" $ocultar_por_lotes>Enviar una consulta</h2>
+      </header>
+
+      <div id="conversacion" class="conversacion" role="log" aria-label="Conversación" tabindex="0">
+        <article class="mensaje mensaje-asistente">
+          <p class="remitente" $ocultar_inmediato>Asistente FAQ</p>
+          <div class="burbuja saludo">
+            <h3>¡Hola! ¿Qué querés consultar?</h3>
+            <p $ocultar_inmediato>Escribí una pregunta o empezá con uno de estos ejemplos.</p>
+            <p $ocultar_por_lotes>Tu consulta aparecerá en el panel de la demostración.</p>
+          </div>
+        </article>
+
+        <section id="sugerencias" class="sugerencias" aria-labelledby="titulo-sugerencias" $ocultar_inmediato>
+          <h3 id="titulo-sugerencias">Preguntas de ejemplo</h3>
+          <div class="sugerencias-lista">
+            <button type="button"><span>¿Necesito experiencia para Programación Inicial?</span><span aria-hidden="true">↗</span></button>
+            <button type="button"><span>¿Qué datos necesito para inscribirme?</span><span aria-hidden="true">↗</span></button>
+            <button type="button"><span>¿Cómo consigo la constancia digital?</span><span aria-hidden="true">↗</span></button>
+            <button type="button"><span>¿Me puedo inscribir y pagar en cuotas?</span><span aria-hidden="true">↗</span></button>
+          </div>
+        </section>
+      </div>
+
+      <form id="formulario" class="compositor" data-compartida="$compartida">
+        <label for="pregunta" class="solo-lectores">Tu pregunta</label>
+        <div class="entrada">
+          <textarea id="pregunta" name="question" rows="1" placeholder="Escribí tu pregunta…" aria-describedby="ayuda" required></textarea>
+          <button id="enviar" type="submit" disabled>Enviar <span aria-hidden="true">↑</span></button>
+        </div>
+        <p id="ayuda" class="ayuda">Usá datos ficticios. <span>Enter para enviar · Mayús + Enter para saltar de línea</span></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

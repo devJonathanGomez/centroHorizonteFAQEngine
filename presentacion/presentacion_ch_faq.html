@@ -390,9 +390,9 @@ html,body{touch-action:manipulation}
     <div class="mod glass c3 rv" style="--d:520"><div class="fn"><svg class="ico"><use href="#i-shield"/></svg>validador.py</div><div class="role">Control</div><p>Última barrera: revisa los 6 campos de cada resultado. No corrige, acepta o rechaza.</p><div class="fx2"><code>ValidadorContrato</code><code>validar_lote()</code></div></div>
     <div class="mod glass c3 rv" style="--d:600"><div class="fn"><svg class="ico"><use href="#i-db"/></svg>guardar_estado.py</div><div class="role">Persistencia</div><p>El único que toca state.json. Escribe en un temporal y reemplaza.</p><div class="fx2"><code>GuardarEstado</code><code>registrar_error()</code></div></div>
     <div class="mod glass c3 rv" style="--d:680"><div class="fn"><svg class="ico"><use href="#i-wrench"/></svg>errores.py</div><div class="role">Control</div><p>Excepciones propias para que cada fallo diga qué pasó.</p><div class="fx2"><code>ErrorContrato</code><code>ErrorEstadoCorrupto</code></div></div>
-    <div class="mod glass c4 rv" style="--d:760"><div class="fn"><svg class="ico"><use href="#i-check"/></svg>tests/</div><div class="role">Pruebas</div><p>37 pruebas con unittest, sin n8n ni red. Solo biblioteca estándar.</p><div class="fx2"><code>python -m unittest</code></div></div>
+    <div class="mod glass c4 rv" style="--d:760"><div class="fn"><svg class="ico"><use href="#i-check"/></svg>tests/</div><div class="role">Pruebas</div><p>37 pruebas con unittest, sin n8n ni red. Solo biblioteca estándar.</p><div class="fx2"><code>python3 -m unittest</code></div></div>
   </div>
-  <div class="modleg rv" style="--d:860"><span><i style="background:var(--a1)"></i>orquesta</span><span><i style="background:var(--a3)"></i>entrada y envío</span><span><i style="background:var(--a2)"></i>control y persistencia</span><span><i style="background:var(--rev)"></i>pruebas</span><span class="note">paquete centro_horizonte/ · python -m centro_horizonte.processor</span></div>
+  <div class="modleg rv" style="--d:860"><span><i style="background:var(--a1)"></i>orquesta</span><span><i style="background:var(--a3)"></i>entrada y envío</span><span><i style="background:var(--a2)"></i>control y persistencia</span><span><i style="background:var(--rev)"></i>pruebas</span><span class="note">paquete centro_horizonte/ · python3 -m centro_horizonte.processor</span></div>
   <div class="notes"><p>Recorrer en el orden del flujo. processor.py es el director: no hace el trabajo, llama a los demás. consultas.py y configuracion.py preparan la entrada, y http_client.py, que vino con el starter, hace el envío. Después, validador.py decide si una respuesta se puede guardar y guardar_estado.py es el único que escribe el estado, con escritura atómica para no dejarlo a medias. errores.py da mensajes claros.</p></div>
 </section>
 
@@ -455,7 +455,7 @@ html,body{touch-action:manipulation}
   <div class="term glass rv" style="--d:260">
     <div class="bar"><i></i><i></i><i></i></div>
 <pre><span class="p">$</span> <span class="c">docker compose up -d --wait</span>
-<span class="p">$</span> <span class="c">python -m centro_horizonte.processor</span> <span class="caret"></span></pre>
+<span class="p">$</span> <span class="c">python3 -m centro_horizonte.processor</span> <span class="caret"></span></pre>
   </div>
   <div class="dsteps rv" style="--d:420">
     <span class="glass"><i class="dot bg-ok"></i>Una consulta resuelta</span>

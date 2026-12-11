@@ -32,9 +32,15 @@ Pueden usar las plantillas de `plantillas/` para crear los documentos de `docs/`
 
 ## Ejecutar el procesador
 
-Usen Python 3.11 o posterior. Si todavía no tienen `config.json`, abran PowerShell en la raíz del repositorio y copien el ejemplo.
+Usen Python 3.11 o posterior. Si todavía no tienen `config.json`, abran una terminal en la raíz del repositorio y copien el ejemplo.
+
+```bash
+# Linux
+cp config.example.json config.json
+```
 
 ```powershell
+# Windows
 Copy-Item config.example.json config.json
 ```
 
@@ -42,8 +48,9 @@ En `config.json`, `webhook_url` indica la URL del Webhook, `inbox_dir` indica la
 
 Sigan la [guía de inicio](guia_de_inicio.md) para poner en marcha n8n. Importen [`n8n/workflow.json`](n8n/workflow.json), seleccionen su credencial de Gemini y activen el workflow. Comprueben que `webhook_url` coincida con la URL de producción del nodo Webhook. Desde la raíz del repositorio, ejecuten el procesador.
 
-```powershell
-python -m centro_horizonte.processor
+```bash
+# En Windows, usen python en lugar de python3.
+python3 -m centro_horizonte.processor
 ```
 
 Si falta el archivo de estado, el procesador empieza con un estado vacío. Envía las consultas nuevas y las que figuran en `error`, y omite las que figuran en `resolved` o `needs_review`. Un archivo de estado inválido detiene el envío y se conserva para su revisión.
@@ -54,8 +61,9 @@ Cada lote se envía como un POST con `{"queries": [...]}`. El Webhook debe devol
 
 Desde la raíz del repositorio, ejecuten las pruebas con `unittest`. Usan datos sintéticos y pueden correrse con n8n apagado.
 
-```powershell
-python -m unittest
+```bash
+# En Windows, usen python en lugar de python3.
+python3 -m unittest
 ```
 
 ## Documentación de la solución del equipo
