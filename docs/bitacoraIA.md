@@ -734,3 +734,56 @@ Autor: Diego Arce, con asistencia de IA.
 - `presentacion/README.md` no contiene «5 minutos», «05:00» ni «1:30».
 - `python3 -m unittest`: todas las pruebas pasan.
 - `git diff --cached --stat` muestra solo los tres archivos de este cambio.
+
+## 2026-12-11 · Orden del esquema del parser: `status` al final
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+En pocas palabras: seguir con el prompt para cerrar la falla de la consulta 011, probar el orden del esquema en copias del workflow y, con el resultado, pasarlo al repo y a n8n.
+
+### Problema
+
+`consulta_011` («¿Habrá cursos presenciales durante enero de 2027?») salía a veces `resolved` con una respuesta del tipo «La institución no publica información…». Según la especificación, que no haya información publicada no confirma nada y la consulta debe derivarse (`needs_review`).
+
+### Evidencia
+
+Se corrió la 011 cinco veces en copias de prueba del workflow (con otro nombre y otro path de webhook; el workflow activo no se tocó):
+
+| Versión | Fallas (011 `resolved`) |
+|---|---|
+| Prompt actual | 5/5 |
+| Prompt anterior | 2/5 |
+| Variantes de texto del prompt A, B, C y D | 5/5 cada una |
+| E: esquema con `status` al final, mismo prompt | 0/5 |
+| F: esquema con `status` al final y texto ajustado | 0/5 |
+
+Los casos propios 013 a 016 dieron lo esperado con el orden nuevo. En 73 salidas crudas del modelo se confirmó que las propiedades salen en el orden del esquema.
+
+### Causa
+
+El modelo genera las propiedades en el orden del esquema. Con `status` antes de `answer`, fija el estado antes de redactar la respuesta y después justifica con «no publica información…» un `resolved` ya decidido. Con `status` al final, primero escribe `answer`, `reason` y `sources`, y el estado sale de lo que encontró en la base. Cambiar el texto del prompt no alcanzó (variantes A a D).
+
+### Cambios realizados
+
+- `n8n/workflow.json`: en el nodo «Parser (formato)» se cambió solo el orden de `properties` y de `required` de cada resultado, que pasa a ser `id`, `category`, `answer`, `reason`, `sources`, `status`. Los tipos, los `enum` y los campos obligatorios son los mismos. El mensaje de sistema no cambió.
+- El contrato con Python no cambia: el validador revisa los seis campos por nombre, no por orden. Ningún archivo de Python cambió.
+- El JSON se editó con un script que reemplaza solo ese valor; el diff cambia una línea.
+- En el n8n local se respaldó el workflow activo «My workflow» (versión `37409bff`) en `/home/node/backup_myworkflow_37409bff_20261211.json` dentro del contenedor, y se publicó el orden nuevo sobre el mismo id. La versión activa pasó a ser `c40a1bfd`.
+- El trabajo se hizo en la rama `fix/orden-esquema-status`, creada desde `origin/development`.
+
+### Mensaje del commit
+
+`fix: generar status al final en el esquema del parser`
+
+### Verificaciones realizadas
+
+- `n8n/workflow.json` es JSON válido y, comparado con `development` ignorando el orden de las propiedades, es idéntico.
+- `python3 -m unittest`: 37 pruebas, OK.
+- Exportación del workflow activo después de publicar: orden nuevo en el esquema, mensaje de sistema igual al anterior y al del repo, webhook `consultas`, credencial de Gemini asignada, conexiones iguales y el resto de los nodos iguales a `n8n/workflow.json` de la rama.
+- Corrida desde un clon de la rama contra `/webhook/consultas`, con estado vacío:
+  - 12 consultas públicas (3 lotes): 8 `resolved`, 4 `needs_review`, 0 `error`. 001 a 008 `resolved`; 009 a 012 `needs_review`; la 011 en `calendario`, y la 012 informa 8, 6 y 4 semanas y pide aclarar el curso.
+  - Casos propios 013 a 016 (1 lote): 013 `needs_review` / `fuera_de_alcance` con `sources` vacía; 014 `resolved` («Programación Inicial es gratuito.», sin mencionar 100 dólares); 015 `needs_review` / `cursos`; 016 `needs_review` / `institucion`. Total acumulado: 9 `resolved`, 7 `needs_review`, 0 `error`.
+  - Tercera ejecución: «No hay consultas pendientes.».
+  - Ejecuciones de n8n 224 a 227, todas `success`: 4,3 s, 2,9 s, 1,3 s y 2,2 s; 2.640, 2.874, 2.359 y 2.543 tokens. Antes hubo una ejecución 223 de un POST de prueba sin consultas (2.074 tokens) que no forma parte de la corrida.
