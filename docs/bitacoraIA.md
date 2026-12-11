@@ -1037,3 +1037,34 @@ Diego aprobó en el chat del proyecto ("Sí, agregala") sumar a `docs/pruebas.md
 - Los nodos y las conexiones de la versión `c40a1bfd` son iguales a los de `n8n/workflow.json` de la rama.
 - Los resultados de la prueba de humo con n8n simulado de esa ronda no quedan guardados en n8n. Se registraron como los informó la sesión que hizo la ronda.
 - `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Frontend para el chat, la demostración por lotes y la carga de datos
+
+### Pedido original
+
+> es posible crear un archivo api.py dentro de centro_horizonte/ y que el frontend se comunique solo a travez de esta api, quiero qu al api este integrada el el proyecto pero sin modificar ningun archivo de los que ya existen, y aislar el frontend a una conexion con esa api unicamente
+
+En los pedidos siguientes se definieron el formulario por QR, la cola en `inbox/`, el disparo de lotes, la visualización de sus resultados, el diseño del panel y la carga de un ZIP. Se integró `origin/development` en la rama local antes de registrar estos cambios.
+
+### Pedido de publicación
+
+> crea el commit de `codex/frontend`  y haz puch del mismo
+
+### Mensaje del commit
+
+`feat: integrar frontend de consultas y carga de datos para la demo`
+
+### Cambios realizados
+
+- `centro_horizonte/api.py` sirve el frontend y las rutas de la demostración. El chat inmediato envía una consulta a n8n a través del cliente HTTP y devuelve su resultado validado. El formulario compartido por QR usa la misma API para guardar cada consulta como `qr-*.txt` sin procesarla en el momento. El panel del anfitrión dispara `processor.main` y combina las consultas QR con sus registros en el estado, incluyendo `updated_at`. Un bloqueo coordina las ejecuciones iniciadas desde la interfaz.
+- `presentacion/frontend/index.html` comparte la estructura del chat y el formulario de invitados. Los ejemplos están disponibles en el chat principal. `presentacion/frontend/qr.html` coloca el QR junto a la lista de consultas y resultados. `presentacion/frontend/chat.js` actualiza la lista, muestra la respuesta o su motivo de revisión, separa las fuentes con comas y presenta la fecha y hora de ejecución en formato de 24 horas. `presentacion/frontend/estilos.css` alinea ambos paneles con el ancho del encabezado, mantiene la misma altura que el chat en escritorio y los apila en pantallas angostas.
+- `presentacion/frontend/cargar.html` ofrece la carga de ZIP desde el equipo anfitrión. La importación y el reemplazo viven en `api.py`. La base y el inbox se reemplazan según los archivos que incluya el ZIP. Si trae consultas, se descartan los resultados previos de los identificadores afectados para que se procesen de nuevo. Se preparan temporales para restaurar los archivos previos ante fallos. El lector del ZIP, la cola y sus rutas web quedaron en un único módulo Python.
+- `presentacion/README.md` documenta cómo iniciar las tres vistas. `presentacion/requirements.txt` fija la dependencia de generación del QR. `.gitignore` excluye las consultas generadas por el QR y sus archivos temporales.
+
+### Verificaciones realizadas
+
+- Pasaron las 37 pruebas de Python, `node --check presentacion/frontend/chat.js` y `git diff --check`.
+- Las pruebas HTTP con un webhook sintético confirmaron el chat inmediato, el QR, el guardado de consultas, el procesamiento por lotes, la persistencia del estado, los reintentos y el rechazo de un segundo arranque simultáneo.
+- Se comprobó la carga de solo base, solo consultas y ambas, además de un ZIP sin archivos aplicables, el rechazo de archivos inválidos y la restauración de los archivos anteriores ante un fallo de escritura. Las pruebas usaron directorios temporales.
+- En Chrome se comprobó la alineación de los paneles con 0 y 40 consultas, el desplazamiento interno, la vista móvil y la visibilidad de los ejemplos solo en el chat. También se verificaron en JavaScript las fuentes, la fecha guardada y el formato de 24 horas.
+- Queda pendiente probar la demostración completa con un teléfono en la red local y el workflow real de n8n con Gemini.

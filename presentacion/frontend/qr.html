@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080f">
+  <title>Acceso por QR · Centro Horizonte</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="marca">
+      <span class="marca-icono" aria-hidden="true"></span>
+      <span>Centro Horizonte <small>FAQ Engine</small></span>
+    </div>
+    <a class="modo" href="/">Volver al chat</a>
+  </header>
+
+  <main class="panel-qr">
+    <section class="compartir" aria-labelledby="titulo-qr">
+      <h1 id="titulo-qr">Acceso por <span>QR</span></h1>
+      <p $ocultar_qr>Escaneá el código desde un dispositivo conectado a la misma red.</p>
+      <p $ocultar_aviso_local>Iniciá el servidor con <code>--lan</code> para compartir el formulario en la red local.</p>
+
+      <div class="compartir-codigo" $ocultar_qr>
+        <img $cargar_qr width="248" height="248" alt="Código QR para abrir el formulario de consultas">
+      </div>
+
+      <p><a class="enlace-formulario" href="$url" target="_blank" rel="noopener">Abrir formulario</a></p>
+      <p><a class="enlace-formulario" href="/cargar">Cargar ZIP</a></p>
+    </section>
+
+    <section id="panel-lotes" class="panel-lotes compartir" aria-labelledby="titulo-lotes">
+      <div class="lotes-encabezado">
+        <h2 id="titulo-lotes">Consultas recibidas</h2>
+        <button id="procesar" class="accion" type="button" disabled>Procesar por lotes</button>
+      </div>
+      <p id="estado-lotes" class="estado-lotes" role="status" aria-atomic="true">Cargando consultas…</p>
+      <ul id="consultas" class="consultas" aria-label="Consultas y resultados"></ul>
+    </section>
+  </main>
+</body>
+</html>

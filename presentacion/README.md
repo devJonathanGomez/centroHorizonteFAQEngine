@@ -30,6 +30,23 @@ Tocar o hacer click en la franja superior de la pantalla (el 38% de arriba) avan
 
 La demo dura alrededor de 2:15, fuera de la presentación. Muestra lo que pide la consigna: una consulta resuelta con información respaldada, una consulta derivada a revisión humana, y un fallo técnico con su recuperación.
 
+### Chat y panel QR
+
+Desde la raíz del proyecto, prepará n8n y `config.json` como se indica más abajo. En Windows podés iniciar la demostración interactiva con:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r presentacion/requirements.txt
+.\.venv\Scripts\python.exe -B -m centro_horizonte.api --lan
+```
+
+- [Chat (respuesta inmediata)](http://127.0.0.1:8000/) consulta el webhook directamente desde la API. Podés elegir otro webhook para este chat con `--webhook-url`.
+- [Panel QR](http://127.0.0.1:8000/qr) se usa desde la computadora de la demostración. El QR abre `/preguntar` en los dispositivos de la misma red. Cada envío se guarda como un `qr-*.txt` en el `inbox_dir` configurado (`inbox/` por defecto) y aparece en el panel.
+- **Procesar por lotes** ejecuta el procesador con `config.json`, incluyendo todas las consultas pendientes de `inbox_dir`. El panel muestra los resultados de las consultas QR en sus mismas filas, leyendo `state_file` (`data/state.json` por defecto). Si una consulta queda en error, el mismo botón permite reintentarla.
+- [Cargar ZIP](http://127.0.0.1:8000/cargar) reemplaza la base de conocimiento, las consultas o ambas desde la computadora anfitriona. El ZIP admite `knowledge/knowledge_base.md` o `knowledge_base.md` y archivos `inbox/*.txt` en UTF-8. Si contiene al menos una consulta, reemplaza todos los `.txt` del inbox configurado y descarta los resultados anteriores de las consultas afectadas. Una carpeta `inbox/` vacía deja las consultas existentes. Si el ZIP trae solo una parte, la otra se conserva.
+
+Si la detección de red elige otra interfaz, usá `--lan IP` con la IPv4 del adaptador Wi-Fi o Ethernet. Sin `--lan` podés probar el formulario con el enlace del panel en la misma computadora.
+
 ### Preparación (antes de la defensa)
 
 1. Hacer la demo en un **clon aparte** del repositorio, nunca sobre la copia de entrega:
