@@ -698,3 +698,39 @@ Autor: Diego Arce, con asistencia de IA.
 - En un navegador se simularon eventos de puntero sobre la presentación: dos clicks arriba pasaron de la diapositiva 1 a la 3, un click en el centro no la cambió, un click abajo a la derecha volvió a la 2, un click sobre el temporizador no la cambió, y un deslizamiento hacia la izquierda avanzó a la 3. No hubo errores de JavaScript.
 - `python3 -m unittest`: todas las pruebas pasan.
 - `git diff --cached --stat` muestra solo los tres archivos de este cambio.
+
+## 2026-12-11 · Presentación de 8 minutos y slide del código Python
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> debemos setear la presentacion para que sea de 8 minutos y agregar una slide más luego de la de arquitectura, que sea sobre la estrucctura de el código en python, esto es los archivos o modulos py y una breve descripción tipo tweet de cada uno, o sea qué hace y cómo está hecho (principal funcion etc) pero manteniendo los criterios de la presentacion de poco texto
+> llevalo de nuevo a una rama desde development y despues hacemos pr sobre development de nuevo
+
+### Cambios realizados
+
+- `presentacion/presentacion_ch_faq.html`: nuevo slide «El código en Python» después de «Arquitectura y workflow», con una tarjeta por módulo. Cada tarjeta tiene el rol, una línea sobre qué hace y su función o clase principal:
+  - `processor.py` (orquesta): punto de entrada; busca pendientes, arma lotes, envía, valida y guarda. `main()`, `procesar_lote()`.
+  - `consultas.py` (entrada): lee cada `.txt` de `inbox/` como `{id, question}` y los agrupa en lotes. `leer_consulta()`, `formar_lotes()`.
+  - `configuracion.py` (entrada): lee `config.json` y frena si falta algo; lote de 5 por defecto. `cargar_configuracion()`.
+  - `http_client.py` (envío, dado por la cátedra): hace el POST al webhook de n8n y devuelve el JSON. `call_n8n()`.
+  - `validador.py` (control): revisa los 6 campos de cada resultado; no corrige, acepta o rechaza. `ValidadorContrato`, `validar_lote()`.
+  - `guardar_estado.py` (persistencia): el único que escribe `state.json`, con un temporal que luego lo reemplaza. `GuardarEstado`, `registrar_error()`.
+  - `errores.py` (control): excepciones propias para que cada fallo diga qué pasó. `ErrorContrato`, `ErrorEstadoCorrupto`.
+  - `tests/` (pruebas): 37 pruebas con `unittest`, sin n8n ni red. `python -m unittest`.
+  Las tarjetas se colorean por rol con una leyenda al pie, y el slide tiene sus notas del orador. Los números de sección de los slides siguientes se corrieron uno.
+- Tiempos por slide: 0:20 / 0:45 / 1:10 / 1:00 / 1:10 / 1:00 / 2:15 / 0:20, en total 8:00. El temporizador cuenta sobre 08:00 (`LIMIT=480`) y las notas muestran «de 08:00». La demo pasa de ~1:30 a ~2:15.
+- `presentacion/README.md`: menciona la estructura del código en Python entre los temas, indica que la presentación dura 8 minutos con la demo incluida, la tecla P pasa a «(8 minutos)» y la demo a «alrededor de 2:15».
+- El trabajo se hizo en la rama `feature/presentacion-8-minutos`, creada desde `origin/development`.
+
+### Mensaje del commit
+
+`docs: extender la presentación a 8 minutos y sumar el slide del código Python`
+
+### Verificaciones realizadas
+
+- El HTML contiene `var LIMIT=480` y el slide «El código en Python»; la suma de los `data-time` de los 8 slides es 480 segundos.
+- `presentacion/README.md` no contiene «5 minutos», «05:00» ni «1:30».
+- `python3 -m unittest`: todas las pruebas pasan.
+- `git diff --cached --stat` muestra solo los tres archivos de este cambio.

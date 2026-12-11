@@ -4,7 +4,9 @@
 
 [presentacion_ch_faq.html](presentacion_ch_faq.html) es la presentación del proyecto. Es un único archivo HTML que funciona sin conexión.
 
-Cubre el problema, la arquitectura (Python, n8n y Gemini), las pruebas con sus resultados y mejoras, las decisiones del equipo y la demo.
+Cubre el problema, la arquitectura (Python, n8n y Gemini), la estructura del código en Python (un módulo por tarjeta), las pruebas con sus resultados y mejoras, las decisiones del equipo y la demo.
+
+La presentación dura 8 minutos con la demo incluida.
 
 ### Cómo abrirla
 
@@ -16,7 +18,7 @@ Descargá o cloná el repositorio y abrí `presentacion/presentacion_ch_faq.html
 | N | Mostrar u ocultar las notas del orador |
 | D | Cambiar entre tema claro y oscuro |
 | F | Pantalla completa |
-| P | Pausar o reanudar el temporizador (5 minutos) |
+| P | Pausar o reanudar el temporizador (8 minutos) |
 | R | Reiniciar el temporizador |
 | T | Mostrar u ocultar el temporizador |
 
@@ -26,7 +28,7 @@ Tocar o hacer click en la franja superior de la pantalla (el 38% de arriba) avan
 
 ## Demostración
 
-La demo dura alrededor de 1:30, fuera de la presentación. Muestra lo que pide la consigna: una consulta resuelta con información respaldada, una consulta derivada a revisión humana, y un fallo técnico con su recuperación.
+La demo dura alrededor de 2:15, fuera de la presentación. Muestra lo que pide la consigna: una consulta resuelta con información respaldada, una consulta derivada a revisión humana, y un fallo técnico con su recuperación.
 
 ### Preparación (antes de la defensa)
 
