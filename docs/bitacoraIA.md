@@ -986,3 +986,28 @@ Autor: Diego Arce, con asistencia de IA.
 - `python3 -m unittest`: 37 pruebas OK.
 - `python3 -c "import centro_horizonte.processor"`: sin errores.
 - `python3 -m centro_horizonte.processor` con un n8n simulado en el puerto 5679 (fuera del repositorio) que devuelve resultados válidos: 3 lotes enviados, "Resumen: 11 resolved, 1 needs_review, 0 error.", código de salida 0. El `config.json` y el estado de la prueba se borraron después.
+
+## 2026-12-11 · Registro en la bitácora de las decisiones de las pruebas del 11-dic
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> en bitácoras.md tambien tendriamos que marcar esta decision cierto? que viene desde las corridas de pruebas
+
+Diego confirmó la propuesta ("si") y después confirmó la entrada aparte "(tarde)" y la línea de la 011 ("Confirmo").
+
+### Cambios realizados
+
+- `docs/bitacora.md`: se agregó al final la entrada "11 de diciembre de 2026 (tarde): pruebas previas al pase a main", con las pruebas previas al pase a `main`, la publicación del prompt del PR #11, el orden del esquema del PR #15 y el borrado de `estado.py` del PR #21, junto con sus motivos.
+- Se hizo como entrada aparte, igual que el 10-dic, porque la entrada del 11-dic sobre clases y funciones tiene otros campos y otro tema. No se modificó ninguna entrada anterior.
+- La línea de la 011 cuenta 12 corridas con el orden nuevo: las 10 repeticiones de `docs/pruebas.md` (E y F), la corrida 8 y la ronda final previa a `main` sobre `e61ed7d`. Esa última ronda no figura en `docs/pruebas.md`. Diego confirmó la redacción.
+
+### Mensaje del commit
+
+`docs: registrar en la bitácora las decisiones de las pruebas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Se contrastaron los PR #11, #15 y #21, las 37 pruebas y los casos T12 a T15 de la prueba de humo con `docs/pruebas.md`, y coinciden.
+- `python3 -m unittest`: 37 pruebas OK.

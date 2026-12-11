@@ -128,3 +128,20 @@
   - Clases: protegen el estado (solo `GuardarEstado` escribe `state.json`), esconden los detalles en métodos privados y se prueban fácil, creando una instancia con una ruta temporal. Como costo, suman código y una capa más para leer, y en un script corto pueden parecer ceremonia.
   - Funciones: son más directas de leer y de probar, comparando lo que entra con lo que sale, y encajan con el flujo lineal leer → enviar → validar → guardar. Como límite, si el estado tuviera que pasar por muchas funciones, habría que pasarlo como parámetro en cada llamada, y las reglas para modificarlo podrían quedar dispersas.
   - Mezclar los dos estilos no afecta el funcionamiento (las 37 pruebas pasan), pero el código se lee con dos criterios distintos. En un proyecto de este tamaño, ninguno de los dos enfoques es claramente mejor. Lo importante es poder justificar cada elección.
+
+### 11 de diciembre de 2026 (tarde): pruebas previas al pase a main
+
+- **Fecha y participantes:** 11-dic. Diego Arce.
+- **Propósito de la sesión:** repetir las pruebas sobre lo último de `development` antes de pasar a `main`.
+- **Cambios realizados y evidencia asociada:**
+  - 37 pruebas unitarias OK y prueba de humo con un n8n simulado (fallos, reintento, nada pendiente y n8n apagado), todo como se esperaba.
+  - Corridas reales con las 12 consultas públicas y los casos propios 013 a 016. El registro completo está en `docs/pruebas.md`.
+  - Se publicó en n8n el prompt del repositorio (fix 015, PR #11), que no estaba publicado.
+  - Se cambió el orden del esquema de salida para que `status` vaya al final (PR #15). La 011 pasó de fallar 5 de 5 a salir bien en las 12 corridas con el orden nuevo: 10 repeticiones en copias del workflow, la corrida 8 y la ronda final previa a `main`.
+  - Se borró `centro_horizonte/estado.py` (PR #21).
+- **Decisiones y motivos:**
+  - Borrar `estado.py`: durante la verificación previa a `main` se comprobó que ningún módulo ni prueba lo importa. Resuelve el pendiente del 10-dic. Después del borrado, las 37 pruebas y la corrida con n8n simulado siguen sin errores.
+  - Poner `status` al final del esquema: el modelo decidía el estado antes de escribir la respuesta. Cuatro cambios de texto en el prompt no lo corrigieron.
+  - Publicar el workflow cada vez que cambia `n8n/workflow.json` y comprobar que lo publicado coincide con el repositorio.
+- **Uso de IA o ayuda externa y cómo se verificó:** asistencia para ejecutar las corridas, comparar versiones del workflow y leer los datos de las ejecuciones de n8n. Cada cambio se verificó con corridas repetidas y comparando con lo esperado. El detalle está en `docs/bitacoraIA.md`.
+- **Próximos pasos y responsables:** pasar `development` a `main` (equipo).
