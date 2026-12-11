@@ -746,3 +746,215 @@ Autor: Diego Arce, con asistencia de IA.
 
 - Se comprobó que la rama de pruebas aún no existía en GitHub y que `inbox/` y `knowledge/knowledge_base.md` coincidían con el commit base.
 - Se repitió `python -m unittest` después de restaurar los datos originales. Pasaron las 37 pruebas. La integración documentada corresponde a la corrida anterior con datos alternativos y respuestas simuladas.
+
+## 2026-12-11 · Presentación de 8 minutos y slide del código Python
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> debemos setear la presentacion para que sea de 8 minutos y agregar una slide más luego de la de arquitectura, que sea sobre la estrucctura de el código en python, esto es los archivos o modulos py y una breve descripción tipo tweet de cada uno, o sea qué hace y cómo está hecho (principal funcion etc) pero manteniendo los criterios de la presentacion de poco texto
+> llevalo de nuevo a una rama desde development y despues hacemos pr sobre development de nuevo
+
+### Cambios realizados
+
+- `presentacion/presentacion_ch_faq.html`: nuevo slide «El código en Python» después de «Arquitectura y workflow», con una tarjeta por módulo. Cada tarjeta tiene el rol, una línea sobre qué hace y su función o clase principal:
+  - `processor.py` (orquesta): punto de entrada; busca pendientes, arma lotes, envía, valida y guarda. `main()`, `procesar_lote()`.
+  - `consultas.py` (entrada): lee cada `.txt` de `inbox/` como `{id, question}` y los agrupa en lotes. `leer_consulta()`, `formar_lotes()`.
+  - `configuracion.py` (entrada): lee `config.json` y frena si falta algo; lote de 5 por defecto. `cargar_configuracion()`.
+  - `http_client.py` (envío, dado por la cátedra): hace el POST al webhook de n8n y devuelve el JSON. `call_n8n()`.
+  - `validador.py` (control): revisa los 6 campos de cada resultado; no corrige, acepta o rechaza. `ValidadorContrato`, `validar_lote()`.
+  - `guardar_estado.py` (persistencia): el único que escribe `state.json`, con un temporal que luego lo reemplaza. `GuardarEstado`, `registrar_error()`.
+  - `errores.py` (control): excepciones propias para que cada fallo diga qué pasó. `ErrorContrato`, `ErrorEstadoCorrupto`.
+  - `tests/` (pruebas): 37 pruebas con `unittest`, sin n8n ni red. `python -m unittest`.
+  Las tarjetas se colorean por rol con una leyenda al pie, y el slide tiene sus notas del orador. Los números de sección de los slides siguientes se corrieron uno.
+- Tiempos por slide: 0:20 / 0:45 / 1:10 / 1:00 / 1:10 / 1:00 / 2:15 / 0:20, en total 8:00. El temporizador cuenta sobre 08:00 (`LIMIT=480`) y las notas muestran «de 08:00». La demo pasa de ~1:30 a ~2:15.
+- `presentacion/README.md`: menciona la estructura del código en Python entre los temas, indica que la presentación dura 8 minutos con la demo incluida, la tecla P pasa a «(8 minutos)» y la demo a «alrededor de 2:15».
+- El trabajo se hizo en la rama `feature/presentacion-8-minutos`, creada desde `origin/development`.
+
+### Mensaje del commit
+
+`docs: extender la presentación a 8 minutos y sumar el slide del código Python`
+
+### Verificaciones realizadas
+
+- El HTML contiene `var LIMIT=480` y el slide «El código en Python»; la suma de los `data-time` de los 8 slides es 480 segundos.
+- `presentacion/README.md` no contiene «5 minutos», «05:00» ni «1:30».
+- `python3 -m unittest`: todas las pruebas pasan.
+- `git diff --cached --stat` muestra solo los tres archivos de este cambio.
+
+## 2026-12-11 · Bitácora: aprendizaje sobre clases y funciones
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> podemos esbozar un resumen para subir a la bitácora como oportunidades o limitaciones algo asi, o apredizaje post desarrollo, donde verificamos esta diferencia entre algunos files, que la atribuimos a estas razones que diste? no nombres ni personas ni pasos a seguir porque aun no estamos seguros de si vamos a hacer el cambio. sumalo a la rama que tenemos creada y no mergeamos aun a development
+
+> dale, vas a tener que hacerte la rama nueva porque no hay abiertas que no sean development y main, hace una desde development pero antes actualiza el repo local a los cambios que tenemos ahora en el repo origin
+
+### Cambios realizados
+
+- `docs/bitacora.md`: nueva entrada «11 de diciembre de 2026: aprendizaje posterior al desarrollo (clases y funciones)». Registra que en `centro_horizonte/` conviven clases (`GuardarEstado`, `ValidadorContrato` y las excepciones) y funciones (`consultas.py`, `configuracion.py`, `processor.py`), a qué se atribuye la diferencia (estado que dura toda la corrida frente a transformaciones sin estado) y las ventajas y limitaciones de cada enfoque en este proyecto.
+- Decisiones: la entrada no nombra personas ni propone próximos pasos, porque todavía no está decidido si se va a unificar el estilo. Se dejó afuera `estado.py`, que no usa ningún módulo. El texto se presentó al usuario y se aplicó después de su confirmación, como pide AGENTS.md.
+- Antes de crear la rama se actualizaron `main` y `development` locales con `origin` (fast-forward; `development` quedó en `9d0dfd2`). La rama `feature/bitacora-clases-funciones` se creó desde `development`. No se hizo push ni merge.
+
+### Mensaje del commit
+
+`docs: registrar en la bitácora el aprendizaje sobre clases y funciones`
+
+### Verificaciones realizadas
+
+- Se comprobó en el código de `development` qué módulos definen clases y cuáles solo funciones (`grep` de `class` y `def` en `centro_horizonte/`).
+- `python3 -m unittest`: 37 pruebas, todas pasan.
+- `git diff --cached --stat` muestra solo `docs/bitacora.md` y `docs/bitacoraIA.md`, con líneas agregadas al final y ninguna borrada.
+
+## 2026-12-11 · Orden del esquema del parser: `status` al final
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+En pocas palabras: seguir con el prompt para cerrar la falla de la consulta 011, probar el orden del esquema en copias del workflow y, con el resultado, pasarlo al repo y a n8n.
+
+### Problema
+
+`consulta_011` («¿Habrá cursos presenciales durante enero de 2027?») salía a veces `resolved` con una respuesta del tipo «La institución no publica información…». Según la especificación, que no haya información publicada no confirma nada y la consulta debe derivarse (`needs_review`).
+
+### Evidencia
+
+Se corrió la 011 cinco veces en copias de prueba del workflow (con otro nombre y otro path de webhook; el workflow activo no se tocó):
+
+| Versión | Fallas (011 `resolved`) |
+|---|---|
+| Prompt actual | 5/5 |
+| Prompt anterior | 2/5 |
+| Variantes de texto del prompt A, B, C y D | 5/5 cada una |
+| E: esquema con `status` al final, mismo prompt | 0/5 |
+| F: esquema con `status` al final y texto ajustado | 0/5 |
+
+Los casos propios 013 a 016 dieron lo esperado con el orden nuevo. En 73 salidas crudas del modelo se confirmó que las propiedades salen en el orden del esquema.
+
+### Causa
+
+El modelo genera las propiedades en el orden del esquema. Con `status` antes de `answer`, fija el estado antes de redactar la respuesta y después justifica con «no publica información…» un `resolved` ya decidido. Con `status` al final, primero escribe `answer`, `reason` y `sources`, y el estado sale de lo que encontró en la base. Cambiar el texto del prompt no alcanzó (variantes A a D).
+
+### Cambios realizados
+
+- `n8n/workflow.json`: en el nodo «Parser (formato)» se cambió solo el orden de `properties` y de `required` de cada resultado, que pasa a ser `id`, `category`, `answer`, `reason`, `sources`, `status`. Los tipos, los `enum` y los campos obligatorios son los mismos. El mensaje de sistema no cambió.
+- El contrato con Python no cambia: el validador revisa los seis campos por nombre, no por orden. Ningún archivo de Python cambió.
+- El JSON se editó con un script que reemplaza solo ese valor; el diff cambia una línea.
+- En el n8n local se respaldó el workflow activo «My workflow» (versión `37409bff`) en `/home/node/backup_myworkflow_37409bff_20261211.json` dentro del contenedor, y se publicó el orden nuevo sobre el mismo id. La versión activa pasó a ser `c40a1bfd`.
+- El trabajo se hizo en la rama `fix/orden-esquema-status`, creada desde `origin/development`.
+
+### Mensaje del commit
+
+`fix: generar status al final en el esquema del parser`
+
+### Verificaciones realizadas
+
+- `n8n/workflow.json` es JSON válido y, comparado con `development` ignorando el orden de las propiedades, es idéntico.
+- `python3 -m unittest`: 37 pruebas, OK.
+- Exportación del workflow activo después de publicar: orden nuevo en el esquema, mensaje de sistema igual al anterior y al del repo, webhook `consultas`, credencial de Gemini asignada, conexiones iguales y el resto de los nodos iguales a `n8n/workflow.json` de la rama.
+- Corrida desde un clon de la rama contra `/webhook/consultas`, con estado vacío:
+  - 12 consultas públicas (3 lotes): 8 `resolved`, 4 `needs_review`, 0 `error`. 001 a 008 `resolved`; 009 a 012 `needs_review`; la 011 en `calendario`, y la 012 informa 8, 6 y 4 semanas y pide aclarar el curso.
+  - Casos propios 013 a 016 (1 lote): 013 `needs_review` / `fuera_de_alcance` con `sources` vacía; 014 `resolved` («Programación Inicial es gratuito.», sin mencionar 100 dólares); 015 `needs_review` / `cursos`; 016 `needs_review` / `institucion`. Total acumulado: 9 `resolved`, 7 `needs_review`, 0 `error`.
+  - Tercera ejecución: «No hay consultas pendientes.».
+  - Ejecuciones de n8n 224 a 227, todas `success`: 4,3 s, 2,9 s, 1,3 s y 2,2 s; 2.640, 2.874, 2.359 y 2.543 tokens. Antes hubo una ejecución 223 de un POST de prueba sin consultas (2.074 tokens) que no forma parte de la corrida.
+
+## 2026-12-11 · Registro de las pruebas del 11 de diciembre
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> no cambies el nombre del file de pruebas, solamente actualizalo con el registro nuevo del 11-dic
+
+### Cambios realizados
+
+- `docs/pruebas.md` (mismo nombre y misma estructura): la introducción remite a las corridas del 11-dic; la tabla «Comparación de una mejora» suma las corridas 6 (prompt anterior todavía publicado), 7 (prompt de la modificación 3 publicado, la 011 sale `resolved`) y 8 (esquema con `status` al final); nueva sección «Modificación 4: orden del esquema del parser» con el problema, la tabla de fallas por versión, la causa, el cambio, la publicación, el antes y después por consulta, las ejecuciones de n8n y la decisión; «Casos fallidos conservados» y «Decisiones de derivación» suman la 011 y la 009 de la corrida 7 y sus repeticiones.
+- El texto existente no se borró: solo se agregaron filas, una sección y oraciones al final de dos viñetas.
+- El trabajo se hizo en la rama `docs/pruebas-11-dic`, creada desde `origin/development` después del merge del PR #15.
+
+### Mensaje del commit
+
+`docs: registrar en pruebas las corridas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Los estados de cada corrida se tomaron de las ejecuciones guardadas en la base de n8n: corrida 6 (ejecuciones 30 a 33), corrida 7 (34 a 37), sus cinco repeticiones (38 a 52), las copias de prueba y la corrida 8 (224 a 227). Los conteos de la tabla coinciden con esos datos: 8/4/0, 9/3/0 y 8/4/0 en las 12 públicas.
+- Se comparó el prompt de la versión `0ca6634c` con el de `development`: le faltaban las dos reglas de la modificación 3.
+- `python3 -m unittest`: 37 pruebas OK.
+- `git diff --cached --stat` muestra solo `docs/pruebas.md` y `docs/bitacoraIA.md`.
+
+## 2026-12-11 · Resolución de los conflictos del PR #18
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> ayudame a resolver los conflictos del PR18
+
+### Cambios realizados
+
+- Se incorporó `development` (`cc57df8`, con el PR #15) a `feature/bitacora-clases-funciones`, la rama del PR #18, con un merge.
+- `docs/bitacoraIA.md`: las dos ramas agregaron entradas al final del mismo archivo. Se conservaron todas, en orden cronológico: primero «Bitácora: aprendizaje sobre clases y funciones» (commit `24da0b0`, 13:33) y después «Orden del esquema del parser: `status` al final» (commit `776324c`, 13:47). Ninguna línea de las dos ramas se perdió.
+- `docs/bitacora.md` y `n8n/workflow.json` se combinaron sin conflictos.
+
+### Mensaje del commit
+
+`merge: resolver los conflictos del PR #18`
+
+### Verificaciones realizadas
+
+- El archivo no tiene marcadores de conflicto, y comparado con cada rama no le falta ninguna línea.
+- `n8n/workflow.json` es JSON válido y el esquema conserva el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
+- `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Versión completa del registro de pruebas del 11 de diciembre
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> no cambies el nombre del file de pruebas, solamente actualizalo con el registro nuevo del 11-dic
+
+### Cambios realizados
+
+- `docs/pruebas.md` (mismo nombre): se reemplazó la versión del commit anterior por una más completa del mismo registro. Suma la verificación previa al pase a `main` (37 unitarias y prueba de humo con n8n simulado, T11 a T15), la corrida 6 con el detalle por consulta y sus ejecuciones, la publicación de la modificación 3 y la corrida 7, la estabilidad de la 011 (incluido el ajuste probado, 5 de 10, y el HTTP 429 de Gemini), las variantes A a D, las versiones E y F, la modificación 4 con la corrida 8, y nuevas limitaciones (cuota de Gemini, workflow publicado distinto del repositorio).
+- Se agregaron a esa versión los datos del commit anterior que no tenía: la hora real de la corrida 8 (13:46), el respaldo de la versión `37409bff`, la versión publicada `c40a1bfd` con su verificación por export, y la 009 resuelta una vez con el prompt nuevo y en la variante B, en «Casos fallidos conservados» y «Decisiones de derivación».
+
+### Mensaje del commit
+
+`docs: completar el registro de pruebas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Los tokens de las ejecuciones 30 a 37 citados en el registro coinciden con la base de n8n (2541, 2695, 2274, 2450, 2650, 2842, 2319 y 2536).
+- Los estados de las corridas 6, 7 y 8, de las repeticiones y de las copias E y F coinciden con las ejecuciones guardadas en n8n.
+- `python3 -m unittest`: 37 pruebas OK.
+- `git diff --cached --stat` muestra solo `docs/pruebas.md` y `docs/bitacoraIA.md`.
+
+## 2026-12-11 · Resolución de los conflictos del PR #19
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> resolve conflictos con el pr 19
+
+### Cambios realizados
+
+- Se incorporó `development` (`0b01353`, con el PR #18) a `docs/pruebas-11-dic`, la rama del PR #19, con un merge.
+- `docs/bitacoraIA.md`: las dos ramas agregaron entradas al final. Se conservaron todas, en orden cronológico: «Bitácora: aprendizaje sobre clases y funciones» (13:33), «Orden del esquema del parser» (13:47), «Registro de las pruebas del 11 de diciembre» (13:52), «Resolución de los conflictos del PR #18» (13:56) y «Versión completa del registro de pruebas del 11 de diciembre» (13:57). Ninguna línea de las dos ramas se perdió.
+- `docs/bitacora.md` se combinó sin conflictos; `docs/pruebas.md` y `n8n/workflow.json` solo cambian en una de las ramas.
+
+### Mensaje del commit
+
+`merge: resolver los conflictos del PR #19`
+
+### Verificaciones realizadas
+
+- El archivo no tiene marcadores de conflicto, y comparado con cada rama no le falta ninguna línea.
+- `n8n/workflow.json` es JSON válido y el esquema conserva el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
+- `python3 -m unittest`: 37 pruebas OK.
