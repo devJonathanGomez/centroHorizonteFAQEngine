@@ -812,3 +812,27 @@ Autor: Diego Arce, con asistencia de IA.
 - Se comparó el prompt de la versión `0ca6634c` con el de `development`: le faltaban las dos reglas de la modificación 3.
 - `python3 -m unittest`: 37 pruebas OK.
 - `git diff --cached --stat` muestra solo `docs/pruebas.md` y `docs/bitacoraIA.md`.
+
+## 2026-12-11 · Versión completa del registro de pruebas del 11 de diciembre
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> no cambies el nombre del file de pruebas, solamente actualizalo con el registro nuevo del 11-dic
+
+### Cambios realizados
+
+- `docs/pruebas.md` (mismo nombre): se reemplazó la versión del commit anterior por una más completa del mismo registro. Suma la verificación previa al pase a `main` (37 unitarias y prueba de humo con n8n simulado, T11 a T15), la corrida 6 con el detalle por consulta y sus ejecuciones, la publicación de la modificación 3 y la corrida 7, la estabilidad de la 011 (incluido el ajuste probado, 5 de 10, y el HTTP 429 de Gemini), las variantes A a D, las versiones E y F, la modificación 4 con la corrida 8, y nuevas limitaciones (cuota de Gemini, workflow publicado distinto del repositorio).
+- Se agregaron a esa versión los datos del commit anterior que no tenía: la hora real de la corrida 8 (13:46), el respaldo de la versión `37409bff`, la versión publicada `c40a1bfd` con su verificación por export, y la 009 resuelta una vez con el prompt nuevo y en la variante B, en «Casos fallidos conservados» y «Decisiones de derivación».
+
+### Mensaje del commit
+
+`docs: completar el registro de pruebas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Los tokens de las ejecuciones 30 a 37 citados en el registro coinciden con la base de n8n (2541, 2695, 2274, 2450, 2650, 2842, 2319 y 2536).
+- Los estados de las corridas 6, 7 y 8, de las repeticiones y de las copias E y F coinciden con las ejecuciones guardadas en n8n.
+- `python3 -m unittest`: 37 pruebas OK.
+- `git diff --cached --stat` muestra solo `docs/pruebas.md` y `docs/bitacoraIA.md`.
