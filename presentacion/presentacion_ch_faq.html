@@ -191,10 +191,10 @@ h2{font-size:52px;line-height:1.04;font-weight:740;letter-spacing:-.028em}
 .foot-note{font-size:14px;color:var(--dim);margin-top:4px;line-height:1.45}
 
 /* ---------- 5 decisiones / proceso ---------- */
-.dec{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px;flex:1}
-.col h3{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:16px}
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px;flex:1}
+.col h3{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:12px}
 .col h3 .ico{width:18px;height:18px;color:var(--a3)}
-.item{display:flex;gap:16px;padding:16px 18px;border-radius:16px;margin-bottom:12px;transition:transform .3s,border-color .3s}
+.item{display:flex;gap:16px;padding:12px 18px;border-radius:16px;margin-bottom:9px;transition:transform .3s,border-color .3s}
 .item:hover{transform:translateX(4px);border-color:var(--line2)}
 .item .k{font-family:"JetBrains Mono",Menlo,monospace;font-size:12.5px;color:var(--a2);padding-top:3px;flex:0 0 26px}
 .item b{display:block;font-size:17.5px;font-weight:640;margin-bottom:3px}
@@ -404,24 +404,26 @@ html,body{touch-action:manipulation}
     <div class="kpi glass rv" style="--d:200"><div class="n"><span data-count="12">0</span><span class="dim" style="font-size:28px">/12</span></div><div class="l">consultas públicas con el estado esperado</div></div>
     <div class="kpi glass rv" style="--d:300"><div class="n"><span class="ok" data-count="8">0</span><span class="dim"> · </span><span class="rev" data-count="4">0</span><span class="dim"> · </span><span class="err" data-count="0">0</span></div><div class="l">resolved · needs_review · error</div></div>
     <div class="kpi glass rv" style="--d:400"><div class="n" data-count="37">0</div><div class="l">pruebas unitarias en verde</div></div>
-    <div class="kpi glass rv" style="--d:500"><div class="n"><span data-count="4">0</span><span class="dim"> + </span><span data-count="10">0</span></div><div class="l">casos propios + comprobaciones técnicas</div></div>
+    <div class="kpi glass rv" style="--d:500"><div class="n"><span data-count="4">0</span><span class="dim"> + </span><span data-count="15">0</span></div><div class="l">casos propios + comprobaciones técnicas</div></div>
   </div>
   <div class="lower">
     <div class="panel glass rv" style="--d:600">
-      <h4>Cada corrida, las 12 consultas desde cero</h4>
+      <h4>Corridas clave, las 12 consultas desde cero</h4>
       <div class="run"><span class="lb">1 · primer intento</span><div class="tr"><div class="bg-ok" data-w="6"></div><div class="bg-rev" data-w="1"></div><div class="bg-err" data-w="5"></div></div><span class="tot">6·1·5</span></div>
       <div class="run"><span class="lb">2 · auto-fix del parser</span><div class="tr"><div class="bg-ok" data-w="9"></div><div class="bg-rev" data-w="3"></div></div><span class="tot">9·3·0</span></div>
       <div class="run"><span class="lb">3 · prompt ajustado</span><div class="tr"><div class="bg-ok" data-w="8"></div><div class="bg-rev" data-w="4"></div></div><span class="tot">8·4·0</span></div>
-      <p class="foot-note">Las 5 en error de la primera corrida venían de un HTTP 500 del parser. Python las registró y el resto siguió.</p>
+      <div class="run"><span class="lb">7 · regla de ambiguas</span><div class="tr"><div class="bg-ok" data-w="9"></div><div class="bg-rev" data-w="3"></div></div><span class="tot">9·3·0</span></div>
+      <div class="run"><span class="lb">8 · status al final</span><div class="tr"><div class="bg-ok" data-w="8"></div><div class="bg-rev" data-w="4"></div></div><span class="tot">8·4·0</span></div>
+      <p class="foot-note">Las 5 en error de la corrida 1 venían de un HTTP 500 del parser. En la 7, la 011 volvió a resolverse: el modelo no es determinista.</p>
     </div>
     <div class="panel glass rv" style="--d:700">
       <h4>Antes → después</h4>
-      <div class="flip"><span class="qq"><b>011</b> · "¿Habrá presenciales en enero?" No hay información publicada, y eso no es un "no".</span><span class="sw" style="--d:700"><span class="f">resolved</span><span class="b">needs_review</span></span></div>
+      <div class="flip"><span class="qq"><b>011</b> · "¿Habrá presenciales en enero?" Falló de nuevo hasta mover status al final del esquema: 12 de 12 desde entonces.</span><span class="sw" style="--d:700"><span class="f">resolved</span><span class="b">needs_review</span></span></div>
       <div class="flip"><span class="qq"><b>015</b> · "¿Cuánto cuesta?" Es ambigua: no dice de qué curso habla.</span><span class="sw" style="--d:900"><span class="f">resolved</span><span class="b">needs_review</span></span></div>
       <p class="foot-note">Además pasaron los casos de fuera de alcance, inyección de instrucciones y gestión humana.</p>
     </div>
   </div>
-  <div class="notes"><p>Los esperados se escribieron antes de ejecutar. En la corrida 1, un formato inválido de Gemini tiró un lote entero, y se arregló activando el auto-fix. En la corrida 2, la 011 salía resolved sin respaldo, y se arregló con un prompt que distingue "la base lo niega" de "la base no tiene información". La 015 se corrigió con una regla para consultas ambiguas, en una rama aparte. Después de cada cambio se repitieron las 12 completas y no hubo regresiones.</p></div>
+  <div class="notes"><p>Los esperados se escribieron antes de ejecutar. En la corrida 1, un formato inválido de Gemini tiró un lote entero, y se arregló activando el auto-fix. En la corrida 2, la 011 salía resolved sin respaldo, y se arregló con un prompt que distingue "la base lo niega" de "la base no tiene información". La 015 se corrigió con una regla para consultas ambiguas, ya publicada en n8n. Pero en la corrida 7 la 011 volvió a salir resolved, y le fallaba 5 de 5 veces. La causa era que Gemini escribe los campos en el orden del esquema: decidía el estado antes de escribir la respuesta. Al mover status al final, la 011 acertó 12 de 12. Como el modelo no es determinista, eso no garantiza que nunca falle. Después de cada cambio se repitieron las 12 completas.</p></div>
 </section>
 
 <!-- ============ 5 · DECISIONES Y PROCESO ============ -->
@@ -440,9 +442,10 @@ html,body{touch-action:manipulation}
       <div class="item glass rv" style="--d:300"><span class="k">→</span><div><b>El workflow era de una consulta</b><p>Lo adaptamos para que procese el lote entero en una sola llamada.</p></div></div>
       <div class="item glass rv" style="--d:400"><span class="k">→</span><div><b>Gemini rompía el formato</b><p>Activamos el auto-fix en el parser.</p><div class="fix"><span class="from">5 error</span>→<span class="to">0 error</span></div></div></div>
       <div class="item glass rv" style="--d:500"><span class="k">→</span><div><b>Respondía sin respaldo</b><p>Ajustamos el prompt: si no hay información, deriva, y si la consulta es ambigua, pide aclarar.</p><div class="fix"><span class="from">011 · 015 resolved</span>→<span class="to">needs_review</span></div></div></div>
+      <div class="item glass rv" style="--d:600"><span class="k">→</span><div><b>Decidía antes de escribir</b><p>Gemini fijaba el estado antes de redactar. Movimos status al final del esquema.</p><div class="fix"><span class="from">011: 0 de 5</span>→<span class="to">12 de 12</span></div></div></div>
     </div>
   </div>
-  <div class="notes"><p>A la izquierda, lo que elegimos a propósito y su costo. A la derecha, lo que apareció al integrar y cómo lo cerramos. Cada punto está registrado en la bitácora junto con el uso de IA y cómo lo verificamos. Si preguntan: el lote en un JSON se aparta del ejemplo de la especificación (un objeto por llamada) [CONFIRMAR que la justificación ya está en diseno.md].</p></div>
+  <div class="notes"><p>A la izquierda, lo que elegimos a propósito y su costo. A la derecha, lo que apareció al integrar y cómo lo cerramos. Cada punto está registrado en la bitácora junto con el uso de IA y cómo lo verificamos. Si preguntan: el lote en un JSON se aparta del ejemplo de la especificación (un objeto por llamada). Lo justifica el límite del plan gratuito de Gemini, 15 pedidos por minuto: al repetir corridas apareció un HTTP 429 (ver Limitaciones en docs/pruebas.md).</p></div>
 </section>
 
 <!-- ============ 6 · DEMO ============ -->
