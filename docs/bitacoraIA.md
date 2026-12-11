@@ -672,3 +672,29 @@ Autor: Diego Arce, con asistencia de IA.
 - Los archivos nuevos no contienen claves, tokens ni credenciales.
 - El README principal documenta `cp config.example.json config.json` y `python -m centro_horizonte.processor`, igual que el guion de la demo.
 - `python3 -m unittest`: todas las pruebas pasan.
+
+## 2026-12-11 · Navegación táctil y por click en la presentación
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> para presentar en pantalla tactil, ... podemos setear que en cualquier lado tocando el borde superior se avance y el inferior se retroceda?
+> asegurate que funcione con clicks tambien
+
+### Cambios realizados
+
+- `presentacion/presentacion_ch_faq.html`: tocar o hacer click en la franja superior (el 38% de arriba de la pantalla) avanza a la diapositiva siguiente y la franja inferior vuelve a la anterior, en cualquier lugar a lo ancho. El centro no cambia de diapositiva. Se usan eventos `pointerdown`/`pointerup`, que cubren dedo y mouse; solo cuenta el botón izquierdo del mouse. Los toques sobre el panel de botones, el temporizador, los puntos de navegación, las notas, botones y links se ignoran, así que el click en el temporizador sigue pausándolo. Deslizar hacia los costados (más de 60 px en horizontal) también cambia de diapositiva y reemplaza el swipe anterior basado en `touchstart`/`touchend`. Un movimiento de más de 20 px que no es un swipe no hace nada. Al avanzar o retroceder, la franja correspondiente (`#zTop` o `#zBot`) se ilumina un instante con la leyenda «siguiente ↑» o «↓ anterior». Se agregó `touch-action: manipulation` para evitar el zoom por doble toque.
+- `presentacion/README.md`: nueva subsección «Pantalla táctil y mouse» debajo de la tabla de teclas de «Cómo abrirla».
+- El trabajo se hizo en la rama `fix/presentacion-franjas-tactiles`, creada desde `origin/development`.
+
+### Mensaje del commit
+
+`docs: navegar la presentación tocando o haciendo click arriba y abajo`
+
+### Verificaciones realizadas
+
+- El archivo HTML contiene `id="zTop"` y el manejo de `pointerdown`.
+- En un navegador se simularon eventos de puntero sobre la presentación: dos clicks arriba pasaron de la diapositiva 1 a la 3, un click en el centro no la cambió, un click abajo a la derecha volvió a la 2, un click sobre el temporizador no la cambió, y un deslizamiento hacia la izquierda avanzó a la 3. No hubo errores de JavaScript.
+- `python3 -m unittest`: todas las pruebas pasan.
+- `git diff --cached --stat` muestra solo los tres archivos de este cambio.
