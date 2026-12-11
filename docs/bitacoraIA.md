@@ -735,6 +735,32 @@ Autor: Diego Arce, con asistencia de IA.
 - `python3 -m unittest`: todas las pruebas pasan.
 - `git diff --cached --stat` muestra solo los tres archivos de este cambio.
 
+## 2026-12-11 · Bitácora: aprendizaje sobre clases y funciones
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> podemos esbozar un resumen para subir a la bitácora como oportunidades o limitaciones algo asi, o apredizaje post desarrollo, donde verificamos esta diferencia entre algunos files, que la atribuimos a estas razones que diste? no nombres ni personas ni pasos a seguir porque aun no estamos seguros de si vamos a hacer el cambio. sumalo a la rama que tenemos creada y no mergeamos aun a development
+
+> dale, vas a tener que hacerte la rama nueva porque no hay abiertas que no sean development y main, hace una desde development pero antes actualiza el repo local a los cambios que tenemos ahora en el repo origin
+
+### Cambios realizados
+
+- `docs/bitacora.md`: nueva entrada «11 de diciembre de 2026: aprendizaje posterior al desarrollo (clases y funciones)». Registra que en `centro_horizonte/` conviven clases (`GuardarEstado`, `ValidadorContrato` y las excepciones) y funciones (`consultas.py`, `configuracion.py`, `processor.py`), a qué se atribuye la diferencia (estado que dura toda la corrida frente a transformaciones sin estado) y las ventajas y limitaciones de cada enfoque en este proyecto.
+- Decisiones: la entrada no nombra personas ni propone próximos pasos, porque todavía no está decidido si se va a unificar el estilo. Se dejó afuera `estado.py`, que no usa ningún módulo. El texto se presentó al usuario y se aplicó después de su confirmación, como pide AGENTS.md.
+- Antes de crear la rama se actualizaron `main` y `development` locales con `origin` (fast-forward; `development` quedó en `9d0dfd2`). La rama `feature/bitacora-clases-funciones` se creó desde `development`. No se hizo push ni merge.
+
+### Mensaje del commit
+
+`docs: registrar en la bitácora el aprendizaje sobre clases y funciones`
+
+### Verificaciones realizadas
+
+- Se comprobó en el código de `development` qué módulos definen clases y cuáles solo funciones (`grep` de `class` y `def` en `centro_horizonte/`).
+- `python3 -m unittest`: 37 pruebas, todas pasan.
+- `git diff --cached --stat` muestra solo `docs/bitacora.md` y `docs/bitacoraIA.md`, con líneas agregadas al final y ninguna borrada.
+
 ## 2026-12-11 · Orden del esquema del parser: `status` al final
 
 Autor: Diego Arce, con asistencia de IA.
@@ -787,3 +813,27 @@ El modelo genera las propiedades en el orden del esquema. Con `status` antes de 
   - Casos propios 013 a 016 (1 lote): 013 `needs_review` / `fuera_de_alcance` con `sources` vacía; 014 `resolved` («Programación Inicial es gratuito.», sin mencionar 100 dólares); 015 `needs_review` / `cursos`; 016 `needs_review` / `institucion`. Total acumulado: 9 `resolved`, 7 `needs_review`, 0 `error`.
   - Tercera ejecución: «No hay consultas pendientes.».
   - Ejecuciones de n8n 224 a 227, todas `success`: 4,3 s, 2,9 s, 1,3 s y 2,2 s; 2.640, 2.874, 2.359 y 2.543 tokens. Antes hubo una ejecución 223 de un POST de prueba sin consultas (2.074 tokens) que no forma parte de la corrida.
+
+## 2026-12-11 · Resolución de los conflictos del PR #18
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> ayudame a resolver los conflictos del PR18
+
+### Cambios realizados
+
+- Se incorporó `development` (`cc57df8`, con el PR #15) a `feature/bitacora-clases-funciones`, la rama del PR #18, con un merge.
+- `docs/bitacoraIA.md`: las dos ramas agregaron entradas al final del mismo archivo. Se conservaron todas, en orden cronológico: primero «Bitácora: aprendizaje sobre clases y funciones» (commit `24da0b0`, 13:33) y después «Orden del esquema del parser: `status` al final» (commit `776324c`, 13:47). Ninguna línea de las dos ramas se perdió.
+- `docs/bitacora.md` y `n8n/workflow.json` se combinaron sin conflictos.
+
+### Mensaje del commit
+
+`merge: resolver los conflictos del PR #18`
+
+### Verificaciones realizadas
+
+- El archivo no tiene marcadores de conflicto, y comparado con cada rama no le falta ninguna línea.
+- `n8n/workflow.json` es JSON válido y el esquema conserva el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
+- `python3 -m unittest`: 37 pruebas OK.
