@@ -20,6 +20,10 @@ Descargá o cloná el repositorio y abrí `presentacion/presentacion_ch_faq.html
 | R | Reiniciar el temporizador |
 | T | Mostrar u ocultar el temporizador |
 
+### Pantalla táctil y mouse
+
+Tocar o hacer click en la franja superior de la pantalla (el 38% de arriba) avanza a la diapositiva siguiente, y la franja inferior vuelve a la anterior, en cualquier lugar a lo ancho. Así se puede presentar parado a un costado de la pantalla. El centro no cambia de diapositiva, y los botones, el temporizador y los puntos de navegación no avanzan ni retroceden. Deslizar el dedo hacia los costados también cambia de diapositiva. Hacer click o tocar el temporizador lo pausa o reanuda.
+
 ## Demostración
 
 La demo dura alrededor de 1:30, fuera de la presentación. Muestra lo que pide la consigna: una consulta resuelta con información respaldada, una consulta derivada a revisión humana, y un fallo técnico con su recuperación.
