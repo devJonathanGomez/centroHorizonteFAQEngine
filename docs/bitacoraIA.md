@@ -958,3 +958,31 @@ Autor: Diego Arce, con asistencia de IA.
 - El archivo no tiene marcadores de conflicto, y comparado con cada rama no le falta ninguna línea.
 - `n8n/workflow.json` es JSON válido y el esquema conserva el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
 - `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Borrado de `estado.py`, módulo sin uso
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> podes encargarte del fix de borrar estado.py? actualiza development desde origin antes
+
+### Cambios realizados
+
+- Fix derivado de la verificación previa al pase a `main` del 11-dic: en la revisión del código durante las pruebas se vio que `centro_horizonte/estado.py` no lo importa ningún módulo ni ninguna prueba.
+- `centro_horizonte/estado.py`: se borró. Definía `cargar_o_crear_estado` y `es_pendiente`, una versión anterior de la carga del estado que reemplazó `guardar_estado.py` (`GuardarEstado`).
+- `README.md`: se quitó la fila de `estado.py` de la tabla «Estructura del repositorio».
+- `presentacion/presentacion_ch_faq.html`: se quitó de las notas del slide del código Python la frase que explicaba `estado.py`, porque el archivo ya no existe.
+- `docs/pruebas.md`: en «Verificación previa al pase a main (11-dic)» se agregó el hallazgo, la acción y su verificación.
+- No se tocaron las entradas anteriores de `docs/bitacoraIA.md` ni `docs/bitacora.md`, que mencionan `estado.py` como registro histórico.
+
+### Mensaje del commit
+
+`fix: borrar estado.py, que no se usa`
+
+### Verificaciones realizadas
+
+- Sobre `development` actualizado desde GitHub (`c19f7bf`, merge del PR #20), la búsqueda de `from .estado`, `import estado`, `centro_horizonte.estado` y `estado import` en código y pruebas no encontró ningún uso. Las únicas coincidencias son de `guardar_estado`, que es otro módulo.
+- `python3 -m unittest`: 37 pruebas OK.
+- `python3 -c "import centro_horizonte.processor"`: sin errores.
+- `python3 -m centro_horizonte.processor` con un n8n simulado en el puerto 5679 (fuera del repositorio) que devuelve resultados válidos: 3 lotes enviados, "Resumen: 11 resolved, 1 needs_review, 0 error.", código de salida 0. El `config.json` y el estado de la prueba se borraron después.

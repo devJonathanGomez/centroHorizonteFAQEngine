@@ -95,6 +95,12 @@ Los esperados se fijaron antes de ejecutar. El servidor simulado escucha en el p
 | T14 Nada pendiente | Tercera ejecución | "No hay consultas pendientes." y ningún envío | Imprimió el mensaje y no envió nada | Cumple. |
 | T15 n8n apagado | Estado vacío y nada escuchando en el puerto | 12 en `error`, sin que el programa se caiga | "0 resolved, 0 needs_review, 12 error", código de salida 0 | Cumple. |
 
+### Módulo sin uso encontrado durante la verificación
+
+- **Hallazgo:** al revisar el código durante esta verificación se vio que `centro_horizonte/estado.py` (`cargar_o_crear_estado`, `es_pendiente`) no lo importa ningún módulo ni ninguna prueba. Su función la cubre `guardar_estado.py`.
+- **Acción:** se borró en la rama `fix/borrar-estado-py`, y se quitó su mención del README y de las notas de la presentación.
+- **Verificación:** `python3 -m unittest`: 37 pruebas OK. `import centro_horizonte.processor` sin errores. Corrida con n8n simulado (puerto 5679, 3 lotes enviados): "11 resolved, 1 needs_review, 0 error", código de salida 0.
+
 ### Corrida punta a punta con n8n (11-dic, 12:20)
 
 - **n8n:** 2.46.5, contenedor `healthy`. Workflow activo "My workflow", versión `0ca6634c`, actualizado el 10-dic a las 12:01. Webhook `consultas`, `gemini-3.5-flash-lite`, temperatura 0. La carpeta `knowledge/` montada es idéntica a la de `development`.
