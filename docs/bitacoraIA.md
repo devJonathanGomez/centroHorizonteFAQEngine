@@ -1011,3 +1011,29 @@ Diego confirmó la propuesta ("si") y después confirmó la entrada aparte "(tar
 
 - Se contrastaron los PR #11, #15 y #21, las 37 pruebas y los casos T12 a T15 de la prueba de humo con `docs/pruebas.md`, y coinciden.
 - `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Registro en pruebas de la ronda final previa a main
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+Diego aprobó en el chat del proyecto ("Sí, agregala") sumar a `docs/pruebas.md`, en la rama del PR #21, la ronda final de las 14:06, verificando los datos en n8n.
+
+### Cambios realizados
+
+- `docs/pruebas.md`: nueva sección "Ronda final antes de main (11-dic, 14:06)" dentro de "Verificación previa al pase a main (11-dic)", después del hallazgo de `estado.py`. Registra las unitarias, la prueba de humo, la comparación del workflow publicado con el repositorio, la corrida real y los datos de las ejecuciones 228 a 231.
+- En la tabla de "Comparación de una mejora" se agregó la fila de la corrida 9 (11-dic, 14:06: 8, 4 y 0), y la frase previa pasa de "tres el 11-dic" a "cuatro el 11-dic" para que coincida con la tabla.
+- En la decisión de la modificación 4, "10 de 10 aciertos" pasa a "12 de 12 aciertos de la 011 con el orden nuevo", con el detalle de las corridas.
+
+### Mensaje del commit
+
+`docs: registrar en pruebas la ronda final previa a main`
+
+### Verificaciones realizadas
+
+- Sobre una copia de solo lectura de la base SQLite de n8n (`docker cp` del contenedor), las ejecuciones 228 a 231 son success, usan la versión `c40a1bfd` y empezaron a las 14:06 (hora de Montevideo). Las duraciones son 13,7, 5,4, 1,4 y 9,8 s, y los tokens 2654, 2840, 2365 y 2428 (10 287 en total).
+- En las salidas guardadas, 001 a 008 están en resolved, 009 a 012 en needs_review y la 011 en needs_review / calendario con `answer` null. Los casos propios: 013 fuera_de_alcance con `sources` vacía, 014 resolved "gratuito" sin 100 dólares, 015 needs_review / cursos y 016 needs_review / institucion. Las propiedades vienen en el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
+- Los nodos y las conexiones de la versión `c40a1bfd` son iguales a los de `n8n/workflow.json` de la rama.
+- Los resultados de la prueba de humo con n8n simulado de esa ronda no quedan guardados en n8n. Se registraron como los informó la sesión que hizo la ronda.
+- `python3 -m unittest`: 37 pruebas OK.
