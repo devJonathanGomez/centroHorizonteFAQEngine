@@ -149,6 +149,23 @@ h2{font-size:52px;line-height:1.04;font-weight:740;letter-spacing:-.028em}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .bg-ok{background:var(--ok)} .bg-rev{background:var(--rev)} .bg-err{background:var(--err)}
 
+
+/* ---------- código python ---------- */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.mod{padding:16px 17px 15px;border-radius:18px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .35s,border-color .35s}
+.mod:hover{transform:translateY(-3px);border-color:var(--line2)}
+.mod:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc);opacity:.85}
+.mod .fn{font-family:"JetBrains Mono",Menlo,monospace;font-size:15.5px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:8px}
+.mod .fn .ico{width:16px;height:16px;color:var(--mc)}
+.mod .role{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mc);font-weight:650;margin-top:5px}
+.mod p{font-size:14.5px;color:var(--mut);line-height:1.4;margin-top:9px;flex:1}
+.mod .fx2{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px}
+.mod .fx2 code{font-size:11.5px;background:var(--code);border:1px solid var(--line);padding:2px 7px;border-radius:6px;color:var(--tx)}
+.mod.c1{--mc:var(--a1)} .mod.c2{--mc:var(--a3)} .mod.c3{--mc:var(--a2)} .mod.c4{--mc:var(--rev)}
+.modleg{display:flex;gap:18px;margin-top:16px;font-size:13px;color:var(--dim);align-items:center}
+.modleg span{display:flex;align-items:center;gap:7px}
+.modleg i{width:10px;height:3px;border-radius:2px}
+.modleg .note{margin-left:auto;font-family:"JetBrains Mono",Menlo,monospace;font-size:12px}
 /* ---------- 4 pruebas ---------- */
 .tests{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
 .kpi{padding:20px 22px;border-radius:20px}
@@ -273,6 +290,8 @@ html,body{touch-action:manipulation}
     <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
     <symbol id="i-brace" viewBox="0 0 24 24"><path d="M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol>
     <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
     <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.4-.4-2.4z"/></symbol>
@@ -283,7 +302,7 @@ html,body{touch-action:manipulation}
 <div id="viewport"><div id="stage">
 
 <!-- ============ 1 · PRESENTACIÓN ============ -->
-<section class="slide cover" data-time="15" data-title="Presentación">
+<section class="slide cover" data-time="20" data-title="Presentación">
   <div class="orb rv" style="--d:300"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><i class="sat s1"></i><i class="sat s2"></i><i class="sat s3"></i></div>
   <div class="sec rv" style="--d:0"><span class="n">00</span><span class="bar"></span>Proyecto integrador · Certificado en IA · UTEC</div>
   <h1 class="rv" style="--d:120">Centro Horizonte<br><span class="grad">FAQ Engine</span></h1>
@@ -294,7 +313,7 @@ html,body{touch-action:manipulation}
 </section>
 
 <!-- ============ 2 · EL PROBLEMA ============ -->
-<section class="slide" data-time="30" data-title="El problema">
+<section class="slide" data-time="45" data-title="El problema">
   <div class="prob">
     <div>
       <div class="sec rv" style="--d:0"><span class="n">01</span><span class="bar"></span>El problema</div>
@@ -316,7 +335,7 @@ html,body{touch-action:manipulation}
 </section>
 
 <!-- ============ 3 · ARQUITECTURA + WORKFLOW ============ -->
-<section class="slide" data-time="45" data-title="Arquitectura y workflow">
+<section class="slide" data-time="70" data-title="Arquitectura y workflow">
   <div class="sec rv" style="--d:0"><span class="n">02</span><span class="bar"></span>Arquitectura de la solución</div>
   <h2 class="rv" style="--d:100">Tres piezas, <span class="grad">una responsabilidad cada una</span></h2>
   <div class="arch rv" style="--d:220">
@@ -359,9 +378,27 @@ html,body{touch-action:manipulation}
   <div class="notes"><p>Arriba está el recorrido general. Python aparece dos veces porque hace el ida y vuelta: arma el lote y lo envía, y cuando n8n responde, valida el contrato y guarda el estado. Python no decide nada sobre el contenido. Abajo están los nodos reales del workflow. El webhook recibe el lote, n8n lee la base y la mete en el prompt, y una sola llamada a Gemini clasifica todas las consultas, decide el estado y redacta la respuesta. El parser obliga al formato y, si falla, lo corrige con el auto-fix. Al final vuelve todo a Python en un único JSON.</p></div>
 </section>
 
+<!-- ============ 4 · CÓDIGO PYTHON ============ -->
+<section class="slide" data-time="60" data-title="El código en Python">
+  <div class="sec rv" style="--d:0"><span class="n">03</span><span class="bar"></span>El código en Python</div>
+  <h2 class="rv" style="--d:100">Un módulo, <span class="grad">un trabajo</span></h2>
+  <div class="mods">
+    <div class="mod glass c1 rv" style="--d:200"><div class="fn"><svg class="ico"><use href="#i-code"/></svg>processor.py</div><div class="role">Orquesta</div><p>Punto de entrada. Busca pendientes, arma lotes, envía, valida y guarda.</p><div class="fx2"><code>main()</code><code>procesar_lote()</code></div></div>
+    <div class="mod glass c2 rv" style="--d:280"><div class="fn"><svg class="ico"><use href="#i-file"/></svg>consultas.py</div><div class="role">Entrada</div><p>Lee cada .txt de inbox/ como {id, question} y los agrupa en lotes.</p><div class="fx2"><code>leer_consulta()</code><code>formar_lotes()</code></div></div>
+    <div class="mod glass c2 rv" style="--d:360"><div class="fn"><svg class="ico"><use href="#i-text"/></svg>configuracion.py</div><div class="role">Entrada</div><p>Lee config.json y frena si falta algo. Lote de 5 por defecto.</p><div class="fx2"><code>cargar_configuracion()</code></div></div>
+    <div class="mod glass c2 rv" style="--d:440"><div class="fn"><svg class="ico"><use href="#i-send"/></svg>http_client.py</div><div class="role">Envío · dado por la cátedra</div><p>Hace el POST al webhook de n8n y devuelve el JSON.</p><div class="fx2"><code>call_n8n()</code></div></div>
+    <div class="mod glass c3 rv" style="--d:520"><div class="fn"><svg class="ico"><use href="#i-shield"/></svg>validador.py</div><div class="role">Control</div><p>Última barrera: revisa los 6 campos de cada resultado. No corrige, acepta o rechaza.</p><div class="fx2"><code>ValidadorContrato</code><code>validar_lote()</code></div></div>
+    <div class="mod glass c3 rv" style="--d:600"><div class="fn"><svg class="ico"><use href="#i-db"/></svg>guardar_estado.py</div><div class="role">Persistencia</div><p>El único que toca state.json. Escribe en un temporal y reemplaza.</p><div class="fx2"><code>GuardarEstado</code><code>registrar_error()</code></div></div>
+    <div class="mod glass c3 rv" style="--d:680"><div class="fn"><svg class="ico"><use href="#i-wrench"/></svg>errores.py</div><div class="role">Control</div><p>Excepciones propias para que cada fallo diga qué pasó.</p><div class="fx2"><code>ErrorContrato</code><code>ErrorEstadoCorrupto</code></div></div>
+    <div class="mod glass c4 rv" style="--d:760"><div class="fn"><svg class="ico"><use href="#i-check"/></svg>tests/</div><div class="role">Pruebas</div><p>37 pruebas con unittest, sin n8n ni red. Solo biblioteca estándar.</p><div class="fx2"><code>python -m unittest</code></div></div>
+  </div>
+  <div class="modleg rv" style="--d:860"><span><i style="background:var(--a1)"></i>orquesta</span><span><i style="background:var(--a3)"></i>entrada y envío</span><span><i style="background:var(--a2)"></i>control y persistencia</span><span><i style="background:var(--rev)"></i>pruebas</span><span class="note">paquete centro_horizonte/ · python -m centro_horizonte.processor</span></div>
+  <div class="notes"><p>Recorrer en el orden del flujo. processor.py es el director: no hace el trabajo, llama a los demás. consultas.py y configuracion.py preparan la entrada, y http_client.py, que vino con el starter, hace el envío. Después, validador.py decide si una respuesta se puede guardar y guardar_estado.py es el único que escribe el estado, con escritura atómica para no dejarlo a medias. errores.py da mensajes claros. Si preguntan por estado.py: es una versión anterior de la carga del estado y hoy no se usa.</p></div>
+</section>
+
 <!-- ============ 4 · PRUEBAS ============ -->
-<section class="slide" data-time="45" data-title="Pruebas, resultados y mejoras">
-  <div class="sec rv" style="--d:0"><span class="n">03</span><span class="bar"></span>Pruebas, resultados y mejoras</div>
+<section class="slide" data-time="70" data-title="Pruebas, resultados y mejoras">
+  <div class="sec rv" style="--d:0"><span class="n">04</span><span class="bar"></span>Pruebas, resultados y mejoras</div>
   <h2 class="rv" style="--d:100">Medir, corregir, <span class="grad">volver a medir</span></h2>
   <div class="tests">
     <div class="kpi glass rv" style="--d:200"><div class="n"><span data-count="12">0</span><span class="dim" style="font-size:28px">/12</span></div><div class="l">consultas públicas con el estado esperado</div></div>
@@ -388,8 +425,8 @@ html,body{touch-action:manipulation}
 </section>
 
 <!-- ============ 5 · DECISIONES Y PROCESO ============ -->
-<section class="slide" data-time="40" data-title="Qué decidimos y qué resolvimos">
-  <div class="sec rv" style="--d:0"><span class="n">04</span><span class="bar"></span>El proceso</div>
+<section class="slide" data-time="60" data-title="Qué decidimos y qué resolvimos">
+  <div class="sec rv" style="--d:0"><span class="n">05</span><span class="bar"></span>El proceso</div>
   <h2 class="rv" style="--d:100">Qué decidimos <span class="dim">y</span> <span class="grad">qué resolvimos</span></h2>
   <div class="dec">
     <div class="col">
@@ -409,7 +446,7 @@ html,body{touch-action:manipulation}
 </section>
 
 <!-- ============ 6 · DEMO ============ -->
-<section class="slide demo" data-time="90" data-title="Demo en vivo">
+<section class="slide demo" data-time="135" data-title="Demo en vivo">
   <div class="live rv" style="--d:0"><i></i>En vivo</div>
   <h1 class="rv" style="--d:100"><span class="grad">Demo</span></h1>
   <div class="term glass rv" style="--d:260">
@@ -423,7 +460,7 @@ html,body{touch-action:manipulation}
     <span class="glass"><i class="dot bg-err"></i>Un fallo y su recuperación</span>
   </div>
   <div class="notes">
-    <p><b>~1:30, fuera de la presentación.</b> Hacerla en un clon aparte, nunca sobre la entrega. Tener preparado de antemano n8n levantado y las 12 públicas ya procesadas.</p>
+    <p><b>~2:15, fuera de la presentación.</b> Hacerla en un clon aparte, nunca sobre la entrega. Tener preparado de antemano n8n levantado y las 12 públicas ya procesadas.</p>
     <ul>
       <li><b>Resuelta y derivada:</b> agregar dos consultas nuevas, una tipo 005 y otra tipo 011, y correr el procesador. Es un solo lote y tarda segundos. Mostrar las dos en <code>data/state.json</code>.</li>
       <li><b>Fallo:</b> agregar otra consulta y poner en <code>config.json</code> el puerto 5999 en <code>webhook_url</code>. Al correr queda en <code>error</code>, con motivo y 1 intento.</li>
@@ -434,8 +471,8 @@ html,body{touch-action:manipulation}
 </section>
 
 <!-- ============ 7 · DESPEDIDA ============ -->
-<section class="slide close" data-time="10" data-title="Despedida y consultas">
-  <div class="sec rv" style="--d:0;justify-content:center"><span class="n">05</span><span class="bar"></span>Gracias</div>
+<section class="slide close" data-time="20" data-title="Despedida y consultas">
+  <div class="sec rv" style="--d:0;justify-content:center"><span class="n">06</span><span class="bar"></span>Gracias</div>
   <h1 class="rv" style="--d:120"><span class="grad">¿Preguntas?</span></h1>
   <div class="names rv" style="--d:400"><span>Diego Arce</span><span>Eliza Curbelo</span><span>Jonathan Gomez</span></div>
   <div class="notes"><p>Agradecer y abrir las preguntas. Todos pueden responder sobre el código, el workflow, Gemini y las decisiones.</p></div>
@@ -443,7 +480,7 @@ html,body{touch-action:manipulation}
 
 </div></div>
 
-<div id="timer" title="Click o P: pausar · R: reiniciar · T: ocultar"><svg viewBox="0 0 30 30"><circle class="trk" cx="15" cy="15" r="13"/><circle class="arc" cx="15" cy="15" r="13"/></svg><div><div class="tt"><span id="tEl">00:00</span><span class="lim"> / 05:00</span></div><div class="ts" id="tSt">listo</div></div></div>
+<div id="timer" title="Click o P: pausar · R: reiniciar · T: ocultar"><svg viewBox="0 0 30 30"><circle class="trk" cx="15" cy="15" r="13"/><circle class="arc" cx="15" cy="15" r="13"/></svg><div><div class="tt"><span id="tEl">00:00</span><span class="lim"> / 08:00</span></div><div class="ts" id="tSt">listo</div></div></div>
 <div class="tz" id="zTop"><span>siguiente ↑</span></div><div class="tz" id="zBot"><span>↓ anterior</span></div>
 <div id="num"></div>
 <div id="dots"></div>
@@ -476,7 +513,7 @@ html,body{touch-action:manipulation}
     document.getElementById('progress').style.width=((i+1)/N*100)+'%';
     document.getElementById('num').innerHTML='<b>'+pad(i+1)+'</b> / '+pad(N)+' &nbsp;·&nbsp; '+S[i].dataset.title;
     var nt=S[i].querySelector('.notes');
-    document.getElementById('nmeta').textContent=S[i].dataset.title+' · ~'+S[i].dataset.time+' s · hasta '+fmt(cum[i])+' de 05:00';
+    document.getElementById('nmeta').textContent=S[i].dataset.title+' · ~'+S[i].dataset.time+' s · hasta '+fmt(cum[i])+' de 08:00';
     document.getElementById('nbody').innerHTML=nt?nt.innerHTML:'';
     enter(S[i]);
     try{history.replaceState(null,'','#'+(i+1))}catch(e){}
@@ -484,7 +521,7 @@ html,body{touch-action:manipulation}
   }
 
   /* timer: verde en tiempo, ámbar al acercarse o atrasado, coral en el último tramo, pulso al pasar 5:00 */
-  var LIMIT=300,run=false,acc0=0,since=0,tm=document.getElementById('timer'),arc=tm.querySelector('.arc'),tEl=document.getElementById('tEl'),tSt=document.getElementById('tSt'),clock=document.getElementById('clock');
+  var LIMIT=480,run=false,acc0=0,since=0,tm=document.getElementById('timer'),arc=tm.querySelector('.arc'),tEl=document.getElementById('tEl'),tSt=document.getElementById('tSt'),clock=document.getElementById('clock');
   function elapsed(){return acc0+(run?(Date.now()-since)/1000:0)}
   function start(){if(run)return;run=true;since=Date.now();tm.classList.remove('paused')}
   function togglePause(){if(run){acc0=elapsed();run=false;tm.classList.add('paused')}else start();paint()}
