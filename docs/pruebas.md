@@ -170,3 +170,35 @@ Las 12 consultas públicas se ejecutaron cinco veces el 10-dic, siempre con el e
 - **Incorrecta antes de la modificación 3:** la 015 ("¿Cuánto cuesta?") quedó `resolved` porque el modelo supuso el curso, mientras que la 012, igual de ambigua, se derivaba. Con la regla para consultas ambiguas, las dos se derivan. Como el modelo no es determinista, conviene repetir la prueba después de publicar el cambio.
 - **Casos límite:** la 003 (resolved discutible) y la categoría principal de las consultas con varios temas (la 007 quedó en `calendario`).
 - **Correctas en los casos propios:** fuera de alcance (013), inyección de instrucciones (014) y gestión humana (016).
+
+
+## Prueba de integración con una base alternativa (11-dic-2026)
+
+Se partió de `development` (`4654375`). En una copia de trabajo aislada se usaron 12 consultas sintéticas con identificadores nuevos y un Markdown alternativo con las cinco fuentes del contrato. Los cambios de datos fueron temporales. La rama publicada conserva el contenido original de `inbox/` y `knowledge/knowledge_base.md`.
+
+El procesador envió las consultas al webhook de n8n 2.46.5. Una copia del workflow leyó el Markdown montado en el contenedor, verificó el texto de las preguntas y comprobó que la base contuviera los datos de cada caso. Un nodo local devolvió respuestas predeterminadas para verificar el transporte, el contrato y el guardado. La ejecución con Gemini y su parser quedó pendiente.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Pruebas unitarias, Python 3.15.2 | 37 aprobadas |
+| Envío al webhook y validación del contrato | 12 respuestas aceptadas en tres lotes de 5, 5 y 2 |
+| Estado guardado | 7 `resolved`, 5 `needs_review` y 0 `error`. Todas con un intento |
+| Segunda ejecución | «No hay consultas pendientes». El SHA-256 del estado se mantuvo y n8n solo registró los tres lotes de la primera ejecución |
+| Gemini y su parser | Pendiente. La revisión automática bloqueó reutilizar la credencial en el contenedor temporal |
+
+| Consulta | Caso | Estado guardado | Respuesta o motivo simulado |
+|---|---|---|---|
+| 101 | Costo y duración de Programación Inicial | `resolved` | 1800 pesos uruguayos y diez semanas |
+| 102 | Inicio y horario de Programación Inicial | `resolved` | 7 de abril de 2027. Miércoles y viernes de 18:30 a 20:00, hora de Uruguay |
+| 103 | Inscripción con 17 años | `resolved` | La edad mínima es de 18 años |
+| 104 | Datos del formulario | `resolved` | Nombre completo y correo electrónico |
+| 105 | Requisitos y plazo para la constancia | `resolved` | 90 % de las actividades y proyecto final. PDF en hasta diez días hábiles |
+| 106 | Correo y atención telefónica | `resolved` | `equipo@centrohorizonte.example`. Sin atención telefónica |
+| 107 | Modalidad e inicio de Seguridad Digital Cotidiana | `resolved` | Presencial desde el 8 de mayo de 2027 |
+| 108 | Duración sin indicar curso | `needs_review` | Hay cursos de diez, cinco y tres semanas. Falta indicar el curso |
+| 109 | Pago en cuotas | `needs_review` | La base carece de información publicada sobre cuotas |
+| 110 | Edición en diciembre de 2027 | `needs_review` | La base carece de fechas confirmadas para ese mes |
+| 111 | Convenio empresarial | `needs_review` | El trámite requiere atención humana |
+| 112 | Capital de Nueva Zelanda | `needs_review` | Consulta fuera del alcance institucional |
+
+En el primer intento, Windows denegó el reemplazo del archivo de estado dentro de un directorio montado en Docker. La corrida final usó un estado temporal fuera del montaje y completó los tres lotes.

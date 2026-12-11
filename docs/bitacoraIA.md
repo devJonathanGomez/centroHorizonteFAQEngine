@@ -698,3 +698,51 @@ Autor: Diego Arce, con asistencia de IA.
 - En un navegador se simularon eventos de puntero sobre la presentación: dos clicks arriba pasaron de la diapositiva 1 a la 3, un click en el centro no la cambió, un click abajo a la derecha volvió a la 2, un click sobre el temporizador no la cambió, y un deslizamiento hacia la izquierda avanzó a la 3. No hubo errores de JavaScript.
 - `python3 -m unittest`: todas las pruebas pasan.
 - `git diff --cached --stat` muestra solo los tres archivos de este cambio.
+
+
+## 2026-12-11 · Pruebas con una base de conocimiento alternativa
+
+### Pedido original
+
+> crea uan rama nueva desde development y como parte de las pruebas cambia el contenido de knowledge_base.md y los .txt de inbox/, corres las pruebas y dime los resusltados en forma de tabla
+
+### Mensaje del commit
+
+`test: probar el motor con una base de conocimiento alternativa`
+
+### Cambios y decisiones
+
+- La rama `codex/pruebas-base-alternativa` parte de `development` (`4654375`). Se usó una copia de trabajo aparte porque `codex/frontend` tenía cambios locales.
+- En `knowledge/knowledge_base.md` se actualizó la información sintética de las cinco fuentes. Se cambiaron el canal de contacto, las reglas de inscripción y constancia, los costos, las modalidades y las fechas. Se conservaron los identificadores de fuentes del contrato.
+- En `inbox/` se reemplazaron las 12 consultas originales (`consulta_001.txt` a `consulta_012.txt`) por 12 casos nuevos (`consulta_101.txt` a `consulta_112.txt`). Los identificadores nuevos evitan reutilizar consultas finalizadas. Los casos cubren datos explícitos, una negación, preguntas con más de un dato, ambigüedad, información sin publicar, gestión humana y temas fuera de alcance.
+- La revisión automática bloqueó el intento de reutilizar la credencial de Gemini en un contenedor temporal por el riesgo de copiar material de autenticación y enviar consultas a un servicio externo. Se probó n8n 2.46.5 en un contenedor local aislado con una copia temporal del workflow. Esa copia conservó el webhook, la lectura y extracción del Markdown y los nodos de respuesta. En lugar de la cadena de IA y su parser, un nodo local verificó que la base leída contuviera los datos esperados para cada caso y devolvió respuestas predeterminadas. La evaluación de Gemini y de su parser queda pendiente.
+
+### Verificaciones y resultados
+
+- `python -m unittest -v` con Python 3.15.2: 37 pruebas aprobadas.
+- El primer intento de integración recibió la respuesta del primer lote, pero Windows denegó el reemplazo del archivo de estado dentro del directorio montado para el contenedor. Se repitió con un estado nuevo fuera del montaje, sin cambiar el código.
+- `python -m centro_horizonte.processor`: se procesaron tres lotes de 5, 5 y 2 consultas en 0,42 s. El validador aceptó las 12 respuestas simuladas y se verificaron los identificadores, categorías, estados, respuestas, motivos y fuentes contra los resultados previstos. Cada consulta tuvo un intento. El estado final fue 7 `resolved`, 5 `needs_review` y 0 `error`.
+- La segunda ejecución informó «No hay consultas pendientes». El SHA-256 del estado se mantuvo y n8n registró cuatro ejecuciones exitosas en total, una del intento interrumpido y tres de la corrida completa.
+- En la revisión del diff se reformuló la consulta ambigua 108 para cambiar también el texto de ese archivo. La corrida final verificó el texto de las 12 preguntas y los 12 registros completos. Volvió a dar 7 `resolved`, 5 `needs_review` y 0 `error`. La segunda ejecución mantuvo el mismo hash y n8n registró exactamente tres lotes exitosos entre ambas ejecuciones.
+
+
+## 2026-12-11 · Publicación del registro de pruebas
+
+### Pedido original
+
+> revierte los cambios realizados en /inbox y en los archivos .txt para hacer un commit y un push solo con la bitacoraIA y docs/pruebas.md, actualizalo si no lo haz hecho
+
+### Mensaje del commit
+
+`docs: registrar las pruebas con una base de conocimiento alternativa`
+
+### Cambios y decisiones
+
+- Se restauraron los 12 archivos originales de `inbox/` y `knowledge/knowledge_base.md` desde el commit base `4654375`. Se retiraron las consultas temporales 101 a 112.
+- En `docs/pruebas.md` se agregó la corrida del 11-dic, con los resultados por caso, el alcance de las respuestas simuladas y la validación pendiente con Gemini. Se conservó el registro de corridas anteriores.
+- Se conservó la entrada anterior de `docs/bitacoraIA.md` como registro de la prueba. El commit allí mencionado (`9cb3aee`) se reemplazó en la rama local antes de publicarla, para incluir solo este documento y `docs/pruebas.md`.
+
+### Verificaciones realizadas
+
+- Se comprobó que la rama de pruebas aún no existía en GitHub y que `inbox/` y `knowledge/knowledge_base.md` coincidían con el commit base.
+- Se repitió `python -m unittest` después de restaurar los datos originales. Pasaron las 37 pruebas. La integración documentada corresponde a la corrida anterior con datos alternativos y respuestas simuladas.
