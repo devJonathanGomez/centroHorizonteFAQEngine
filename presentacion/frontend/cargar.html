@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cargar ZIP · Centro Horizonte</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="marca">
+      <span class="marca-icono" aria-hidden="true"></span>
+      <span>Centro Horizonte <small>FAQ Engine</small></span>
+    </div>
+    <a class="modo" href="/qr">Volver al panel QR</a>
+  </header>
+
+  <main class="compartir carga-zip">
+    <h1>Cargar <span>ZIP</span></h1>
+    <p>Incluí <code>knowledge/knowledge_base.md</code>, <code>inbox/*.txt</code> o ambos. Si el ZIP contiene consultas, se reemplazan todas las del inbox. Si falta una parte, esa parte se conserva.</p>
+    <form id="carga-zip">
+      <label for="archivo-zip">Archivo ZIP de hasta 16 MiB</label>
+      <input id="archivo-zip" name="archivo" type="file" accept=".zip,application/zip" required>
+      <button class="accion" type="submit">Cargar y reemplazar</button>
+    </form>
+    <p id="estado-carga" role="status" aria-atomic="true"></p>
+  </main>
+</body>
+</html>

@@ -3,6 +3,8 @@
 config.json
 data/*.json
 !data/.gitkeep
+inbox/qr-*.txt
+inbox/qr-*.tmp
 *.pyc
 __pycache__/
 .venv/
@@ -10,3 +12,5 @@ apikey*
 *.key
 credentials*.json
 database.sqlite*
+.github/
+Claude outputs/
