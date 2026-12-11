@@ -95,6 +95,22 @@ Los esperados se fijaron antes de ejecutar. El servidor simulado escucha en el p
 | T14 Nada pendiente | Tercera ejecución | "No hay consultas pendientes." y ningún envío | Imprimió el mensaje y no envió nada | Cumple. |
 | T15 n8n apagado | Estado vacío y nada escuchando en el puerto | 12 en `error`, sin que el programa se caiga | "0 resolved, 0 needs_review, 12 error", código de salida 0 | Cumple. |
 
+### Módulo sin uso encontrado durante la verificación
+
+- **Hallazgo:** al revisar el código durante esta verificación se vio que `centro_horizonte/estado.py` (`cargar_o_crear_estado`, `es_pendiente`) no lo importa ningún módulo ni ninguna prueba. Su función la cubre `guardar_estado.py`.
+- **Acción:** se borró en la rama `fix/borrar-estado-py`, y se quitó su mención del README y de las notas de la presentación.
+- **Verificación:** `python3 -m unittest`: 37 pruebas OK. `import centro_horizonte.processor` sin errores. Corrida con n8n simulado (puerto 5679, 3 lotes enviados): "11 resolved, 1 needs_review, 0 error", código de salida 0.
+
+### Ronda final antes de main (11-dic, 14:06)
+
+Última repetición de la verificación sobre `e61ed7d` (merge del PR #19), con el workflow activo en la versión `c40a1bfd`.
+
+- **Unitarias:** `python3 -m unittest`: 37 pruebas OK.
+- **Prueba de humo con n8n simulado:** igual que T12 a T15. Lote con fallos: "5 resolved, 1 needs_review, 6 error". Reintento: "11 resolved, 1 needs_review, 0 error". Tercera ejecución: "No hay consultas pendientes.". n8n apagado: 12 en `error` y código de salida 0.
+- **Workflow publicado:** la versión activa `c40a1bfd` coincide con `n8n/workflow.json` (mismos nodos, parámetros y conexiones), con `status` al final del esquema.
+- **Corrida real:** 12 consultas públicas con **8 resolved, 4 needs_review, 0 error**. La 011 quedó en needs_review / calendario con `answer` null. Los casos propios salieron como se esperaba: 013 needs_review / fuera_de_alcance con `sources` vacía, 014 resolved "Programación Inicial es gratuito." sin mencionar los 100 dólares, 015 needs_review / cursos y 016 needs_review / institucion. La tercera ejecución no envió nada.
+- **Ejecuciones en n8n:** 228 a 231, todas success, con la versión `c40a1bfd`. Duraciones de 13,7, 5,4, 1,4 y 9,8 s. Tokens: 2654, 2840, 2365 y 2428, en total 10 287.
+
 ### Corrida punta a punta con n8n (11-dic, 12:20)
 
 - **n8n:** 2.46.5, contenedor `healthy`. Workflow activo "My workflow", versión `0ca6634c`, actualizado el 10-dic a las 12:01. Webhook `consultas`, `gemini-3.5-flash-lite`, temperatura 0. La carpeta `knowledge/` montada es idéntica a la de `development`.
@@ -225,7 +241,7 @@ Se probaron cuatro cambios de texto en el system message, cada uno en una copia 
 
 ## Comparación de una mejora
 
-Las 12 consultas públicas se ejecutaron cinco veces el 10-dic y tres el 11-dic, sin contar las repeticiones de estabilidad, siempre con el estado desde cero.
+Las 12 consultas públicas se ejecutaron cinco veces el 10-dic y cuatro el 11-dic, sin contar las repeticiones de estabilidad, siempre con el estado desde cero.
 
 | Corrida | Cambio previo | resolved | needs_review | error |
 |---|---|---:|---:|---:|
@@ -237,6 +253,7 @@ Las 12 consultas públicas se ejecutaron cinco veces el 10-dic y tres el 11-dic,
 | 6 (11-dic, 12:20) | Ninguno en el workflow activo. Código en `9d0dfd2` | 8 | 4 | 0 |
 | 7 (11-dic, 12:25) | Modificación 3 publicada en el workflow activo (versión `37409bff`) | 9 | 3 | 0 |
 | 8 (11-dic, 13:46) | Modificación 4 publicada: `status` al final del esquema (versión `c40a1bfd`) | 8 | 4 | 0 |
+| 9 (11-dic, 14:06) | Ninguno. Ronda final antes de `main`, código en `e61ed7d` | 8 | 4 | 0 |
 | Esperado | — | 8 | 4 | 0 |
 
 ### Modificación 1: auto-fix del parser (técnica)
@@ -306,7 +323,7 @@ Las 12 consultas públicas se ejecutaron cinco veces el 10-dic y tres el 11-dic,
 
   Resumen de la corrida 8: 8 resolved, 4 needs_review y 0 error en las 12 públicas. Con los casos propios, 9, 7 y 0. La tercera ejecución imprimió "No hay consultas pendientes.". Ejecuciones 224 a 227 de n8n, todas success, de 1,3 a 4,3 s y de 2359 a 2874 tokens por lote.
 - **Regresiones:** ninguna.
-- **Decisión:** se conserva. Como el modelo no es determinista, 10 de 10 aciertos de la 011 no garantizan que no vuelva a fallar: conviene repetir la prueba de vez en cuando.
+- **Decisión:** se conserva. Como el modelo no es determinista, los 12 de 12 aciertos de la 011 con el orden nuevo (10 repeticiones en copias del workflow, la corrida 8 y la ronda final previa a `main`) no garantizan que no vuelva a fallar: conviene repetir la prueba de vez en cuando.
 
 ### Casos fallidos conservados
 

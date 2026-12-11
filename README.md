@@ -46,7 +46,6 @@ El detalle de las decisiones (por qué un solo JSON de estado, por qué una sola
 | `centro_horizonte/guardar_estado.py` | `GuardarEstado`: único módulo que lee y escribe el estado, con escritura atómica |
 | `centro_horizonte/errores.py` | Excepciones propias: `ErrorContrato`, `ErrorEstadoCorrupto` |
 | `centro_horizonte/http_client.py` | `call_n8n`: transporte HTTP hacia el Webhook (provisto por la cátedra) |
-| `centro_horizonte/estado.py` | Versión anterior de la carga del estado (`cargar_o_crear_estado`, `es_pendiente`). Sin uso por ahora: ningún módulo lo importa; lo reemplaza `guardar_estado.py` |
 | `tests/` | Pruebas unitarias (`test_validador.py`, `test_guardar_estado.py`, `test_arranque.py`) |
 | `n8n/workflow.json` | Workflow de n8n para importar |
 | `compose.yaml` | n8n 2.46.5 en Docker, con `knowledge/` montada en solo lectura |

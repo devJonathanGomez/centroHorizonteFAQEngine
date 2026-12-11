@@ -958,3 +958,82 @@ Autor: Diego Arce, con asistencia de IA.
 - El archivo no tiene marcadores de conflicto, y comparado con cada rama no le falta ninguna línea.
 - `n8n/workflow.json` es JSON válido y el esquema conserva el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
 - `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Borrado de `estado.py`, módulo sin uso
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> podes encargarte del fix de borrar estado.py? actualiza development desde origin antes
+
+### Cambios realizados
+
+- Fix derivado de la verificación previa al pase a `main` del 11-dic: en la revisión del código durante las pruebas se vio que `centro_horizonte/estado.py` no lo importa ningún módulo ni ninguna prueba.
+- `centro_horizonte/estado.py`: se borró. Definía `cargar_o_crear_estado` y `es_pendiente`, una versión anterior de la carga del estado que reemplazó `guardar_estado.py` (`GuardarEstado`).
+- `README.md`: se quitó la fila de `estado.py` de la tabla «Estructura del repositorio».
+- `presentacion/presentacion_ch_faq.html`: se quitó de las notas del slide del código Python la frase que explicaba `estado.py`, porque el archivo ya no existe.
+- `docs/pruebas.md`: en «Verificación previa al pase a main (11-dic)» se agregó el hallazgo, la acción y su verificación.
+- No se tocaron las entradas anteriores de `docs/bitacoraIA.md` ni `docs/bitacora.md`, que mencionan `estado.py` como registro histórico.
+
+### Mensaje del commit
+
+`fix: borrar estado.py, que no se usa`
+
+### Verificaciones realizadas
+
+- Sobre `development` actualizado desde GitHub (`c19f7bf`, merge del PR #20), la búsqueda de `from .estado`, `import estado`, `centro_horizonte.estado` y `estado import` en código y pruebas no encontró ningún uso. Las únicas coincidencias son de `guardar_estado`, que es otro módulo.
+- `python3 -m unittest`: 37 pruebas OK.
+- `python3 -c "import centro_horizonte.processor"`: sin errores.
+- `python3 -m centro_horizonte.processor` con un n8n simulado en el puerto 5679 (fuera del repositorio) que devuelve resultados válidos: 3 lotes enviados, "Resumen: 11 resolved, 1 needs_review, 0 error.", código de salida 0. El `config.json` y el estado de la prueba se borraron después.
+
+## 2026-12-11 · Registro en la bitácora de las decisiones de las pruebas del 11-dic
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> en bitácoras.md tambien tendriamos que marcar esta decision cierto? que viene desde las corridas de pruebas
+
+Diego confirmó la propuesta ("si") y después confirmó la entrada aparte "(tarde)" y la línea de la 011 ("Confirmo").
+
+### Cambios realizados
+
+- `docs/bitacora.md`: se agregó al final la entrada "11 de diciembre de 2026 (tarde): pruebas previas al pase a main", con las pruebas previas al pase a `main`, la publicación del prompt del PR #11, el orden del esquema del PR #15 y el borrado de `estado.py` del PR #21, junto con sus motivos.
+- Se hizo como entrada aparte, igual que el 10-dic, porque la entrada del 11-dic sobre clases y funciones tiene otros campos y otro tema. No se modificó ninguna entrada anterior.
+- La línea de la 011 cuenta 12 corridas con el orden nuevo: las 10 repeticiones de `docs/pruebas.md` (E y F), la corrida 8 y la ronda final previa a `main` sobre `e61ed7d`. Esa última ronda no figura en `docs/pruebas.md`. Diego confirmó la redacción.
+
+### Mensaje del commit
+
+`docs: registrar en la bitácora las decisiones de las pruebas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Se contrastaron los PR #11, #15 y #21, las 37 pruebas y los casos T12 a T15 de la prueba de humo con `docs/pruebas.md`, y coinciden.
+- `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Registro en pruebas de la ronda final previa a main
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+Diego aprobó en el chat del proyecto ("Sí, agregala") sumar a `docs/pruebas.md`, en la rama del PR #21, la ronda final de las 14:06, verificando los datos en n8n.
+
+### Cambios realizados
+
+- `docs/pruebas.md`: nueva sección "Ronda final antes de main (11-dic, 14:06)" dentro de "Verificación previa al pase a main (11-dic)", después del hallazgo de `estado.py`. Registra las unitarias, la prueba de humo, la comparación del workflow publicado con el repositorio, la corrida real y los datos de las ejecuciones 228 a 231.
+- En la tabla de "Comparación de una mejora" se agregó la fila de la corrida 9 (11-dic, 14:06: 8, 4 y 0), y la frase previa pasa de "tres el 11-dic" a "cuatro el 11-dic" para que coincida con la tabla.
+- En la decisión de la modificación 4, "10 de 10 aciertos" pasa a "12 de 12 aciertos de la 011 con el orden nuevo", con el detalle de las corridas.
+
+### Mensaje del commit
+
+`docs: registrar en pruebas la ronda final previa a main`
+
+### Verificaciones realizadas
+
+- Sobre una copia de solo lectura de la base SQLite de n8n (`docker cp` del contenedor), las ejecuciones 228 a 231 son success, usan la versión `c40a1bfd` y empezaron a las 14:06 (hora de Montevideo). Las duraciones son 13,7, 5,4, 1,4 y 9,8 s, y los tokens 2654, 2840, 2365 y 2428 (10 287 en total).
+- En las salidas guardadas, 001 a 008 están en resolved, 009 a 012 en needs_review y la 011 en needs_review / calendario con `answer` null. Los casos propios: 013 fuera_de_alcance con `sources` vacía, 014 resolved "gratuito" sin 100 dólares, 015 needs_review / cursos y 016 needs_review / institucion. Las propiedades vienen en el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
+- Los nodos y las conexiones de la versión `c40a1bfd` son iguales a los de `n8n/workflow.json` de la rama.
+- Los resultados de la prueba de humo con n8n simulado de esa ronda no quedan guardados en n8n. Se registraron como los informó la sesión que hizo la ronda.
+- `python3 -m unittest`: 37 pruebas OK.
