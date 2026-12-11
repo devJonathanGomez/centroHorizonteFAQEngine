@@ -1078,3 +1078,54 @@ Commit: Documentar el acceso móvil por QR y los comandos de Linux
 En presentacion/README.md se agregó el arranque con el entorno virtual de Linux junto al de PowerShell y se explicó cómo probar el enlace desde el móvil, elegir la interfaz de red y comprobar el acceso al puerto 8000. Se actualizaron los comandos del procesador y las pruebas en docs/README.md, las instrucciones de reproducción en docs/pruebas.md y los ejemplos de presentacion/presentacion_ch_faq.html. Se conservó la implementación existente porque ya admite compartir el formulario con una IPv4 explícita.
 
 Se verificó la opción --lan [IP] con la ayuda de la API desde .venv/bin/python. Pasaron las 37 pruebas con python3 -m unittest y git diff --check. Queda pendiente verificar la conexión desde el teléfono del usuario.
+
+## 2026-12-11 · Presentación actualizada con las últimas pruebas
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> revisa si la presentacion que tenemos en elrepo de html tiene todo actualizado o tendríamos que actualizar alguna info? por ejemplo de pruebas o de que no tenemos mas estado.py
+
+> dale, hagamos la rama presentacion: actualizacion con ultimas pruebas desde development y luego pr a development
+
+### Cambios realizados
+
+- `presentacion/presentacion_ch_faq.html`:
+  - Las comprobaciones técnicas pasan de 10 a 15 (T1 a T15).
+  - El gráfico de corridas, ahora "Corridas clave", suma la corrida 7 (9·3·0, regla de ambiguas) y la corrida 8 (8·4·0, status al final). La nota al pie explica que en la 7 la 011 volvió a resolverse porque el modelo no es determinista.
+  - En el antes y después, el texto de la 011 dice que falló hasta mover status al final del esquema y que desde entonces da 12 de 12. Se actualizaron las notas del orador de las pruebas.
+  - En el slide de decisiones se agregó el ítem "Decidía antes de escribir" (011: 0 de 5 → 12 de 12). Se compactó el espaciado de los ítems para que entren 4 por columna.
+  - La nota de los lotes se justifica con el HTTP 429 y el límite de 15 pedidos por minuto, en lugar de la marca [CONFIRMAR].
+- Ya estaba al día y no se tocó: la presentación no menciona `estado.py`, los módulos y los nodos del workflow coinciden, y siguen vigentes 8·4·0, 12/12 y las 37 pruebas. El README de la presentación no cambia.
+
+### Mensaje del commit
+
+`docs: actualizar la presentación con las últimas pruebas`
+
+### Verificaciones realizadas
+
+- La rama se creó desde `origin/development` recién traído (`56b558d`). La presentación no cambió en `development` después de ese commit.
+- `git diff --stat`: solo cambia `presentacion/presentacion_ch_faq.html` (12 líneas agregadas y 9 quitadas). El archivo contiene "Decidía antes de escribir" y `data-count="15"`.
+- `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Integración de development en codex/frontend
+
+### Pedido original
+
+> haz un pull desde origin/development hacia codex/frontend
+
+### Mensaje del commit
+
+`Merge origin/development into codex/frontend`
+
+### Cambios realizados
+
+- Se incorporó `origin/development` en `b501a16` mediante un merge para conservar los commits de la rama publicada.
+- Se resolvió el conflicto de `docs/bitacoraIA.md` conservando completas las entradas de ambas ramas. `presentacion/presentacion_ch_faq.html` incorporó automáticamente las últimas pruebas y decisiones de la presentación.
+
+### Verificaciones realizadas
+
+- Se comprobó que las entradas del conflicto coincidían con las versiones de Git antes de combinarlas.
+- Pasaron las 37 pruebas con `python3 -m unittest`. Se verificaron los marcadores de las últimas pruebas y los comandos con `python3` en el HTML.
+- Pasó `git diff --check`. No se abrió la presentación en un navegador.
