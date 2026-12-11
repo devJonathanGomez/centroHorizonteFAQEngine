@@ -787,3 +787,28 @@ El modelo genera las propiedades en el orden del esquema. Con `status` antes de 
   - Casos propios 013 a 016 (1 lote): 013 `needs_review` / `fuera_de_alcance` con `sources` vacía; 014 `resolved` («Programación Inicial es gratuito.», sin mencionar 100 dólares); 015 `needs_review` / `cursos`; 016 `needs_review` / `institucion`. Total acumulado: 9 `resolved`, 7 `needs_review`, 0 `error`.
   - Tercera ejecución: «No hay consultas pendientes.».
   - Ejecuciones de n8n 224 a 227, todas `success`: 4,3 s, 2,9 s, 1,3 s y 2,2 s; 2.640, 2.874, 2.359 y 2.543 tokens. Antes hubo una ejecución 223 de un POST de prueba sin consultas (2.074 tokens) que no forma parte de la corrida.
+
+## 2026-12-11 · Registro de las pruebas del 11 de diciembre
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> no cambies el nombre del file de pruebas, solamente actualizalo con el registro nuevo del 11-dic
+
+### Cambios realizados
+
+- `docs/pruebas.md` (mismo nombre y misma estructura): la introducción remite a las corridas del 11-dic; la tabla «Comparación de una mejora» suma las corridas 6 (prompt anterior todavía publicado), 7 (prompt de la modificación 3 publicado, la 011 sale `resolved`) y 8 (esquema con `status` al final); nueva sección «Modificación 4: orden del esquema del parser» con el problema, la tabla de fallas por versión, la causa, el cambio, la publicación, el antes y después por consulta, las ejecuciones de n8n y la decisión; «Casos fallidos conservados» y «Decisiones de derivación» suman la 011 y la 009 de la corrida 7 y sus repeticiones.
+- El texto existente no se borró: solo se agregaron filas, una sección y oraciones al final de dos viñetas.
+- El trabajo se hizo en la rama `docs/pruebas-11-dic`, creada desde `origin/development` después del merge del PR #15.
+
+### Mensaje del commit
+
+`docs: registrar en pruebas las corridas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Los estados de cada corrida se tomaron de las ejecuciones guardadas en la base de n8n: corrida 6 (ejecuciones 30 a 33), corrida 7 (34 a 37), sus cinco repeticiones (38 a 52), las copias de prueba y la corrida 8 (224 a 227). Los conteos de la tabla coinciden con esos datos: 8/4/0, 9/3/0 y 8/4/0 en las 12 públicas.
+- Se comparó el prompt de la versión `0ca6634c` con el de `development`: le faltaban las dos reglas de la modificación 3.
+- `python3 -m unittest`: 37 pruebas OK.
+- `git diff --cached --stat` muestra solo `docs/pruebas.md` y `docs/bitacoraIA.md`.

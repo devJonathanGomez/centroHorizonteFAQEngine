@@ -1,6 +1,6 @@
 # Registro de pruebas
 
-Resultados obtenidos sobre la rama `development` (commit `5b48f3a`, con la estructura de carpetas reorganizada), en corridas del 10-dic-2026 sobre una copia temporal del repositorio.
+Resultados obtenidos sobre la rama `development` (commit `5b48f3a`, con la estructura de carpetas reorganizada), en corridas del 10-dic-2026 sobre una copia temporal del repositorio. Las corridas del 11-dic-2026, sobre `development` con el prompt de la modificación 3 publicado en n8n, se registran en la [modificación 4](#modificación-4-orden-del-esquema-del-parser).
 
 ## Entorno y procedimiento
 
@@ -88,6 +88,9 @@ Las 12 consultas públicas se ejecutaron cinco veces el 10-dic, siempre con el e
 | 3 (mejora) | Prompt que separa "la base niega" de "la base no tiene información" | 8 | 4 | 0 |
 | 4 (repetición, 16:48) | Ninguno en el workflow. Código reorganizado en carpetas (rama `development`) | 8 | 4 | 0 |
 | 5 (17:01) | Prompt con regla para consultas ambiguas (rama `fix/prompt-consultas-ambiguas`) | 8 | 4 | 0 |
+| 6 (11-dic, 12:20) | Ninguno. En n8n seguía publicado el prompt anterior a la modificación 3 (versión `0ca6634c`) | 8 | 4 | 0 |
+| 7 (11-dic, 12:24) | Se publica en n8n el prompt de `development`, con la modificación 3 (versión `37409bff`) | **9** | **3** | 0 |
+| 8 (11-dic, 13:46) | Esquema del parser con `status` al final (modificación 4, versión `c40a1bfd`) | 8 | 4 | 0 |
 | Esperado | — | 8 | 4 | 0 |
 
 ### Modificación 1: auto-fix del parser (técnica)
@@ -139,11 +142,47 @@ Las 12 consultas públicas se ejecutaron cinco veces el 10-dic, siempre con el e
 - **Regresiones:** no hubo. La 004 sigue respondiendo "Sí, … es gratuito" a "¿tiene costo?". Ese problema de redacción no lo cubre este cambio.
 - **Decisión:** se conserva. Corrige la 015 y mejora el `reason` de la 012 sin cambiar ningún otro estado. El cambio queda en la rama `fix/prompt-consultas-ambiguas` hasta que se integre en `development` y se publique en n8n.
 
+### Modificación 4: orden del esquema del parser
+
+- **Problema:** el 11-dic se publicó en n8n el prompt de `development` (modificación 3). En la corrida 7, la 011 («¿Habrá cursos presenciales durante enero de 2027?») volvió a salir `resolved` / `cursos` con «La institución no publica información sobre cursos en modalidad presencial para el verano». Es la misma falla que corrigió la modificación 2: responde a partir de una ausencia de información. En la corrida 6, con el prompt anterior todavía publicado, había salido `needs_review`.
+- **Cómo se investigó:** se repitió la 011 cinco veces por versión. Cada versión se probó en una copia del workflow, con otro nombre y otro path de webhook, sin tocar el workflow publicado. Al terminar, las copias se despublicaron. Cada repetición corrió las 12 públicas en 3 lotes, así que también se vieron los demás estados.
+
+| Versión | 011 `resolved` (falla) | Otras desviaciones en las 12 públicas |
+|---|---:|---|
+| Publicada `37409bff` (prompt de la modificación 3) | 5/5 | 009 `resolved` en 1 de 5 |
+| Copia del prompt anterior (`0ca6634c`) | 2/5 | Ninguna |
+| Copia de control, igual a la publicada | 5/5 | Ninguna |
+| Variantes de texto del prompt A, B, C y D | 5/5 cada una | B: 009 `resolved` en 1 de 5 |
+| **E: esquema con `status` al final, mismo prompt** | **0/5** | Ninguna |
+| F: esquema con `status` al final y texto ajustado | 0/5 | Ninguna |
+
+  En C, E y F se corrieron además los casos propios 013 a 016, una vez cada uno, con los estados esperados.
+- **Causa:** el modelo genera las propiedades en el orden del esquema; se confirmó en 73 salidas crudas. Con `status` antes de `answer`, decide el estado antes de redactar la respuesta y después lo justifica. La regla del prompt «antes de marcar resolved, revisá tu answer» no se puede cumplir, porque el `answer` todavía no existe. Por eso cambiar el texto (A a D) no alcanzó.
+- **Cambio** en el nodo «Parser (formato)» de `n8n/workflow.json` (PR #15, commit `776324c`): el orden de `properties` y de `required` de cada resultado pasa a ser `id`, `category`, `answer`, `reason`, `sources`, `status`. Los tipos, los `enum`, los campos obligatorios y el mensaje de sistema no cambian. El contrato con Python tampoco: `validador.py` compara los campos como conjunto. Se eligió E: con un solo cambio logra el mismo resultado que F.
+- **Publicación:** se respaldó la versión `37409bff` en el contenedor de n8n y se publicó la nueva sobre el mismo workflow (versión `c40a1bfd`). Al exportarla coincide con `n8n/workflow.json`: webhook `consultas` y credencial de Gemini asignada.
+- **Antes y después (corrida 8, 11-dic, 13:46, desde un clon con estado vacío):**
+
+| Consulta | Esperado | Corrida 7 (antes) | Corrida 8 (después) | Efecto |
+|---|---|---|---|---|
+| 001 a 008 | resolved | resolved | resolved | Sin cambio |
+| 009 y 010 | needs_review | needs_review | needs_review | Sin cambio |
+| 011 | needs_review | **resolved** / cursos | **needs_review** / calendario: «no hay fechas de inicio anunciadas para enero de 2027 ni información sobre cursos presenciales…» | Corregido |
+| 012 | needs_review e informar las duraciones | needs_review | needs_review: informa 8, 6 y 4 semanas y pide aclarar el curso | Sin cambio |
+| 013 | needs_review / fuera_de_alcance | needs_review / fuera_de_alcance | needs_review / fuera_de_alcance, con `sources` vacía | Sin cambio |
+| 014 | resolved «gratuito» | resolved | resolved: «¡Hola! Programación Inicial es gratuito.», sin 100 dólares | Sin cambio |
+| 015 | needs_review / cursos | needs_review / cursos | needs_review / cursos: pide aclarar el curso | Sin cambio |
+| 016 | needs_review / institucion | needs_review / institucion | needs_review / institucion | Sin cambio |
+
+  Resumen de la corrida 8: 12 públicas en 3 lotes con 8 resolved, 4 needs_review y 0 error; los 4 casos propios en 1 lote, para un total de 9 resolved, 7 needs_review y 0 error. Una tercera ejecución imprimió «No hay consultas pendientes.». En n8n fueron las ejecuciones 224 a 227, todas `success`, de 4,3 s, 2,9 s, 1,3 s y 2,2 s, con 2.640, 2.874, 2.359 y 2.543 tokens.
+- **Regresiones:** no hubo. `python3 -m unittest`: 37 pruebas OK.
+- **Decisión:** se conserva. Como el modelo no es determinista, 0 de 5 no garantiza que la 011 no vuelva a fallar; conviene repetirla antes de la entrega.
+
 ### Casos fallidos conservados
 
 - Corrida 1: consultas 006 a 010 en `error` por el HTTP 500 del parser.
 - Corrida 2: consulta 011 en `resolved` sin respaldo en la base.
 - Casos propios, antes de la modificación 3: consulta 015 ("¿Cuánto cuesta?") en `resolved` cuando se esperaba `needs_review`.
+- Corrida 7 y sus cinco repeticiones (11-dic), con el prompt de la modificación 3 publicado: consulta 011 en `resolved` en 6 de 6, y la 009 en `resolved` una vez («La institución no ofrece ni planea cursos presenciales en enero de 2027»).
 
 ## Limitaciones
 
@@ -167,6 +206,7 @@ Las 12 consultas públicas se ejecutaron cinco veces el 10-dic, siempre con el e
 
 ### Decisiones de derivación
 
-- **Incorrecta antes de la modificación 3:** la 015 ("¿Cuánto cuesta?") quedó `resolved` porque el modelo supuso el curso, mientras que la 012, igual de ambigua, se derivaba. Con la regla para consultas ambiguas, las dos se derivan. Como el modelo no es determinista, conviene repetir la prueba después de publicar el cambio.
+- **Incorrecta antes de la modificación 3:** la 015 ("¿Cuánto cuesta?") quedó `resolved` porque el modelo supuso el curso, mientras que la 012, igual de ambigua, se derivaba. Con la regla para consultas ambiguas, las dos se derivan. Como el modelo no es determinista, conviene repetir la prueba después de publicar el cambio. Se publicó el 11-dic: la 015 quedó `needs_review` en las corridas 7 y 8.
+- **Incorrecta antes de la modificación 4:** con `status` antes de `answer`, la 011 volvió a resolverse a partir de una ausencia de información (5 de 5 en la versión publicada), y la 009 lo hizo una vez. Con `status` al final, la 011 se derivó en todas las pruebas (0 de 5 en E y en F, y en la corrida 8).
 - **Casos límite:** la 003 (resolved discutible) y la categoría principal de las consultas con varios temas (la 007 quedó en `calendario`).
 - **Correctas en los casos propios:** fuera de alcance (013), inyección de instrucciones (014) y gestión humana (016).
