@@ -814,6 +814,31 @@ El modelo genera las propiedades en el orden del esquema. Con `status` antes de 
   - Tercera ejecución: «No hay consultas pendientes.».
   - Ejecuciones de n8n 224 a 227, todas `success`: 4,3 s, 2,9 s, 1,3 s y 2,2 s; 2.640, 2.874, 2.359 y 2.543 tokens. Antes hubo una ejecución 223 de un POST de prueba sin consultas (2.074 tokens) que no forma parte de la corrida.
 
+## 2026-12-11 · Registro de las pruebas del 11 de diciembre
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> no cambies el nombre del file de pruebas, solamente actualizalo con el registro nuevo del 11-dic
+
+### Cambios realizados
+
+- `docs/pruebas.md` (mismo nombre y misma estructura): la introducción remite a las corridas del 11-dic; la tabla «Comparación de una mejora» suma las corridas 6 (prompt anterior todavía publicado), 7 (prompt de la modificación 3 publicado, la 011 sale `resolved`) y 8 (esquema con `status` al final); nueva sección «Modificación 4: orden del esquema del parser» con el problema, la tabla de fallas por versión, la causa, el cambio, la publicación, el antes y después por consulta, las ejecuciones de n8n y la decisión; «Casos fallidos conservados» y «Decisiones de derivación» suman la 011 y la 009 de la corrida 7 y sus repeticiones.
+- El texto existente no se borró: solo se agregaron filas, una sección y oraciones al final de dos viñetas.
+- El trabajo se hizo en la rama `docs/pruebas-11-dic`, creada desde `origin/development` después del merge del PR #15.
+
+### Mensaje del commit
+
+`docs: registrar en pruebas las corridas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Los estados de cada corrida se tomaron de las ejecuciones guardadas en la base de n8n: corrida 6 (ejecuciones 30 a 33), corrida 7 (34 a 37), sus cinco repeticiones (38 a 52), las copias de prueba y la corrida 8 (224 a 227). Los conteos de la tabla coinciden con esos datos: 8/4/0, 9/3/0 y 8/4/0 en las 12 públicas.
+- Se comparó el prompt de la versión `0ca6634c` con el de `development`: le faltaban las dos reglas de la modificación 3.
+- `python3 -m unittest`: 37 pruebas OK.
+- `git diff --cached --stat` muestra solo `docs/pruebas.md` y `docs/bitacoraIA.md`.
+
 ## 2026-12-11 · Resolución de los conflictos del PR #18
 
 Autor: Diego Arce, con asistencia de IA.
@@ -831,6 +856,54 @@ Autor: Diego Arce, con asistencia de IA.
 ### Mensaje del commit
 
 `merge: resolver los conflictos del PR #18`
+
+### Verificaciones realizadas
+
+- El archivo no tiene marcadores de conflicto, y comparado con cada rama no le falta ninguna línea.
+- `n8n/workflow.json` es JSON válido y el esquema conserva el orden `id`, `category`, `answer`, `reason`, `sources`, `status`.
+- `python3 -m unittest`: 37 pruebas OK.
+
+## 2026-12-11 · Versión completa del registro de pruebas del 11 de diciembre
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> no cambies el nombre del file de pruebas, solamente actualizalo con el registro nuevo del 11-dic
+
+### Cambios realizados
+
+- `docs/pruebas.md` (mismo nombre): se reemplazó la versión del commit anterior por una más completa del mismo registro. Suma la verificación previa al pase a `main` (37 unitarias y prueba de humo con n8n simulado, T11 a T15), la corrida 6 con el detalle por consulta y sus ejecuciones, la publicación de la modificación 3 y la corrida 7, la estabilidad de la 011 (incluido el ajuste probado, 5 de 10, y el HTTP 429 de Gemini), las variantes A a D, las versiones E y F, la modificación 4 con la corrida 8, y nuevas limitaciones (cuota de Gemini, workflow publicado distinto del repositorio).
+- Se agregaron a esa versión los datos del commit anterior que no tenía: la hora real de la corrida 8 (13:46), el respaldo de la versión `37409bff`, la versión publicada `c40a1bfd` con su verificación por export, y la 009 resuelta una vez con el prompt nuevo y en la variante B, en «Casos fallidos conservados» y «Decisiones de derivación».
+
+### Mensaje del commit
+
+`docs: completar el registro de pruebas del 11 de diciembre`
+
+### Verificaciones realizadas
+
+- Los tokens de las ejecuciones 30 a 37 citados en el registro coinciden con la base de n8n (2541, 2695, 2274, 2450, 2650, 2842, 2319 y 2536).
+- Los estados de las corridas 6, 7 y 8, de las repeticiones y de las copias E y F coinciden con las ejecuciones guardadas en n8n.
+- `python3 -m unittest`: 37 pruebas OK.
+- `git diff --cached --stat` muestra solo `docs/pruebas.md` y `docs/bitacoraIA.md`.
+
+## 2026-12-11 · Resolución de los conflictos del PR #19
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> resolve conflictos con el pr 19
+
+### Cambios realizados
+
+- Se incorporó `development` (`0b01353`, con el PR #18) a `docs/pruebas-11-dic`, la rama del PR #19, con un merge.
+- `docs/bitacoraIA.md`: las dos ramas agregaron entradas al final. Se conservaron todas, en orden cronológico: «Bitácora: aprendizaje sobre clases y funciones» (13:33), «Orden del esquema del parser» (13:47), «Registro de las pruebas del 11 de diciembre» (13:52), «Resolución de los conflictos del PR #18» (13:56) y «Versión completa del registro de pruebas del 11 de diciembre» (13:57). Ninguna línea de las dos ramas se perdió.
+- `docs/bitacora.md` se combinó sin conflictos; `docs/pruebas.md` y `n8n/workflow.json` solo cambian en una de las ramas.
+
+### Mensaje del commit
+
+`merge: resolver los conflictos del PR #19`
 
 ### Verificaciones realizadas
 
