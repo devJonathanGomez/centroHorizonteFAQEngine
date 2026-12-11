@@ -116,3 +116,15 @@
   - El README de la raíz describe la aplicación; el README del starter queda en `docs/README.md` como referencia de la consigna.
 - **Uso de IA o ayuda externa y cómo se verificó:** asistencia para mover los archivos, redactar el README y comprobar en el código los comandos de ejecución y de pruebas. El detalle está en `docs/bitacoraIA.md`.
 - **Próximos pasos y responsables:** decidir qué hacer con `centro_horizonte/estado.py` (sin uso) y abrir el PR de `feature/docs` a `development` (equipo).
+
+### 11 de diciembre de 2026: aprendizaje posterior al desarrollo (clases y funciones)
+
+- **Observación:** al revisar el paquete `centro_horizonte/` verificamos que conviven dos estilos. `guardar_estado.py` (`GuardarEstado`) y `validador.py` (`ValidadorContrato`) usan clases con métodos. `consultas.py`, `configuracion.py` y `processor.py` usan solo funciones. `errores.py` y `http_client.py` definen clases solo para las excepciones propias.
+- **A qué lo atribuimos:**
+  - Los módulos con clases cuidan algo que dura toda la corrida. `GuardarEstado` mantiene en memoria el contenido de `state.json` y concentra las reglas para modificarlo: no tocar consultas finalizadas, contar los intentos y escribir con un archivo temporal. `ValidadorContrato` agrupa varias revisiones del mismo resultado detrás de un único método público.
+  - Los módulos con funciones hacen transformaciones sin estado: reciben datos y devuelven datos. Por ejemplo, leer un `.txt`, formar lotes, leer la configuración u orquestar un lote. En un procesador que corre una vez y termina, meter eso en objetos no aporta nada visible.
+  - Las excepciones propias son clases porque en Python un tipo de error nuevo se crea así.
+- **Ventajas y limitaciones en este proyecto:**
+  - Clases: protegen el estado (solo `GuardarEstado` escribe `state.json`), esconden los detalles en métodos privados y se prueban fácil, creando una instancia con una ruta temporal. Como costo, suman código y una capa más para leer, y en un script corto pueden parecer ceremonia.
+  - Funciones: son más directas de leer y de probar, comparando lo que entra con lo que sale, y encajan con el flujo lineal leer → enviar → validar → guardar. Como límite, si el estado tuviera que pasar por muchas funciones, habría que pasarlo como parámetro en cada llamada, y las reglas para modificarlo podrían quedar dispersas.
+  - Mezclar los dos estilos no afecta el funcionamiento (las 37 pruebas pasan), pero el código se lee con dos criterios distintos. En un proyecto de este tamaño, ninguno de los dos enfoques es claramente mejor. Lo importante es poder justificar cada elección.

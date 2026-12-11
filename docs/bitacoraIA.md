@@ -734,3 +734,29 @@ Autor: Diego Arce, con asistencia de IA.
 - `presentacion/README.md` no contiene «5 minutos», «05:00» ni «1:30».
 - `python3 -m unittest`: todas las pruebas pasan.
 - `git diff --cached --stat` muestra solo los tres archivos de este cambio.
+
+## 2026-12-11 · Bitácora: aprendizaje sobre clases y funciones
+
+Autor: Diego Arce, con asistencia de IA.
+
+### Pedido original
+
+> podemos esbozar un resumen para subir a la bitácora como oportunidades o limitaciones algo asi, o apredizaje post desarrollo, donde verificamos esta diferencia entre algunos files, que la atribuimos a estas razones que diste? no nombres ni personas ni pasos a seguir porque aun no estamos seguros de si vamos a hacer el cambio. sumalo a la rama que tenemos creada y no mergeamos aun a development
+
+> dale, vas a tener que hacerte la rama nueva porque no hay abiertas que no sean development y main, hace una desde development pero antes actualiza el repo local a los cambios que tenemos ahora en el repo origin
+
+### Cambios realizados
+
+- `docs/bitacora.md`: nueva entrada «11 de diciembre de 2026: aprendizaje posterior al desarrollo (clases y funciones)». Registra que en `centro_horizonte/` conviven clases (`GuardarEstado`, `ValidadorContrato` y las excepciones) y funciones (`consultas.py`, `configuracion.py`, `processor.py`), a qué se atribuye la diferencia (estado que dura toda la corrida frente a transformaciones sin estado) y las ventajas y limitaciones de cada enfoque en este proyecto.
+- Decisiones: la entrada no nombra personas ni propone próximos pasos, porque todavía no está decidido si se va a unificar el estilo. Se dejó afuera `estado.py`, que no usa ningún módulo. El texto se presentó al usuario y se aplicó después de su confirmación, como pide AGENTS.md.
+- Antes de crear la rama se actualizaron `main` y `development` locales con `origin` (fast-forward; `development` quedó en `9d0dfd2`). La rama `feature/bitacora-clases-funciones` se creó desde `development`. No se hizo push ni merge.
+
+### Mensaje del commit
+
+`docs: registrar en la bitácora el aprendizaje sobre clases y funciones`
+
+### Verificaciones realizadas
+
+- Se comprobó en el código de `development` qué módulos definen clases y cuáles solo funciones (`grep` de `class` y `def` en `centro_horizonte/`).
+- `python3 -m unittest`: 37 pruebas, todas pasan.
+- `git diff --cached --stat` muestra solo `docs/bitacora.md` y `docs/bitacoraIA.md`, con líneas agregadas al final y ninguna borrada.
