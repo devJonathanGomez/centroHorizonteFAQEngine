@@ -1156,3 +1156,24 @@ Autor: Diego Arce, con asistencia de IA.
 - Los tokens salen del `tokenUsage` de cada ejecución, leído de una copia de solo lectura de la base del contenedor.
 - Se confirmó en `n8n/workflow.json` que el nodo "Google Gemini Chat Model" del parser no fija modelo ni temperatura.
 - Solo cambia documentación: no se corrieron las pruebas unitarias.
+
+## 2026-12-15 · Acciones posteriores a la prueba de estrés
+
+### Pedido original
+
+> le falta la parte de accionables post prueba de estres no?
+
+### Mensaje del commit
+
+`docs: agregar acciones posteriores a la prueba de estrés`
+
+### Cambios realizados
+
+- `docs/pruebas.md`: la conclusión recomienda el lote de 20 y deja el de 5 como opción conservadora. Se agregó la subsección "Acciones posteriores a la prueba de estrés" con 7 acciones propuestas, todavía no implementadas.
+- Aclaración sobre la entrada anterior: las 37 pruebas unitarias sí se corrieron antes de ese commit y pasaron.
+- No cambia `config.example.json`: sigue con `batch_size` 5.
+
+### Verificaciones realizadas
+
+- Las cifras de la conclusión salen de las tablas de la misma sección.
+- Solo cambia documentación. Las 37 pruebas unitarias pasaron con `python3 -m unittest`.

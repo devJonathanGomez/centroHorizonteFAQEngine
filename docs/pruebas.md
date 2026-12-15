@@ -485,8 +485,23 @@ De las 97 consultas enviadas, 85 tuvieron el mismo estado en las 8 corridas. Cam
 ### Conclusiones
 
 - **Rendimiento:** la solución procesó 100 consultas sin caídas en todos los tamaños. Con lotes de 5 tarda unos 100 s y usa unos 640 tokens por consulta.
-- **Lote de entrega:** se mantiene en 5. Fue el más estable entre rondas y un fallo técnico afecta como máximo a 5 consultas.
-- **Alternativa:** el lote de 20 usa la mitad de tokens y tarda un 40 % menos, con más variación en esta muestra.
-- **Lote de 100:** se descarta por el riesgo de pasar el límite de 60 s cuando actúa el auto-fix.
-- **Pendientes:** fijar el modelo y la temperatura del nodo que usa el auto-fix, y revisar la regla de ausencia de información (043) y la redacción de la 034.
+- **Configuración recomendada: lote de 20.** Es el mejor equilibrio entre tiempo, tokens y alcance de un fallo:
+  - Frente a 5: tarda un 40 % menos (~60 s contra ~100 s) y usa la mitad de tokens (~31 000 contra ~62 000 por corrida).
+  - Frente a 50 y 100: un fallo técnico afecta como máximo a 20 consultas y no a 50 o 97, y cada llamada queda lejos del límite de 60 s de n8n (la más lenta tardó 35 s).
+  - El lote de 100 se descarta: con el auto-fix llegó a 57,3 s.
+- **Opción conservadora: lote de 5.** Fue el más estable entre rondas y un fallo afecta como máximo a 5 consultas, a cambio del doble de tokens. Es el valor que sigue en `config.example.json`.
 - **Alcance:** son dos corridas por tamaño, así que parte de las diferencias puede ser variación del modelo. La prueba no cubre varios usuarios a la vez ni una caída de n8n a mitad de la corrida.
+
+### Acciones posteriores a la prueba de estrés
+
+Son acciones propuestas a partir de los hallazgos. Todavía no están implementadas.
+
+| # | Acción | Motivo |
+|---|---|---|
+| 1 | Reintentar en la misma ejecución, una sola vez, las consultas que rechazó el validador, en un lote aparte | Hoy quedan en `error` hasta la próxima ejecución (037, 038 y 061) |
+| 2 | Regla de consistencia: si llega `resolved` con categoría `fuera_de_alcance` o con un `reason` de derivación, tratarla como `needs_review` en n8n | Casos 037 y 038 en lote de 20. Hoy el validador la rechaza y se pierde la respuesta |
+| 3 | Fijar en el nodo del auto-fix el mismo modelo y la temperatura 0 del modelo principal, o desactivarlo, y pedir en el prompt que `reason` nunca llegue vacío | Caso 093: el auto-fix tardó 40 s con `gemini-3-flash-preview` |
+| 4 | Agregar un tope de caracteres por lote además de la cantidad de consultas | Con textos largos, una llamada de 20 consultas tardó 35 s y el límite de n8n es 60 s |
+| 5 | Ajustar el prompt: una ausencia de información siempre va a `needs_review`, y no confundir asistencia con actividades obligatorias | Casos 043 y 034 |
+| 6 | Registrar en el estado los tokens y el tiempo de cada lote | Hoy solo se obtienen de la base de n8n |
+| 7 | Repetir 3 veces la prueba con lotes de 5, 20 y 50 después de aplicar las mejoras | Confirmar la recomendación con más de dos corridas |
