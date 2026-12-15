@@ -394,3 +394,99 @@ El procesador envió las consultas al webhook de n8n 2.46.5. Una copia del workf
 | 112 | Capital de Nueva Zelanda | `needs_review` | Consulta fuera del alcance institucional |
 
 En el primer intento, Windows denegó el reemplazo del archivo de estado dentro de un directorio montado en Docker. La corrida final usó un estado temporal fuera del montaje y completó los tres lotes.
+
+## Prueba de estrés (15-dic-2026)
+
+Objetivo: ver cómo responde la solución con un volumen mayor que el de la entrega y cómo influye el tamaño del lote en el tiempo, los tokens y la calidad.
+
+### Entorno y procedimiento
+
+| Elemento | Valor |
+|---|---|
+| Código | `development` (`c3a3a22`) más 100 consultas `inbox/estres_001.txt` a `estres_100.txt`, en un clon temporal (`/tmp/ch_estres`). Las 12 consultas públicas se quitaron solo de esa copia |
+| n8n y modelo | Los mismos de las secciones anteriores: workflow activo igual a `n8n/workflow.json`, `gemini-3.5-flash-lite` con temperatura 0 |
+| Tamaños de lote | 5, 20, 50 y 100 (`batch_size` en la copia de `config.json`) |
+| Rondas | Dos por tamaño. Ronda 1: 10:27 a 10:37. Ronda 2: 10:43 a 10:50 (hora de Uruguay) |
+| Entre corridas | Se movía `data/state.json` a una copia y se esperaban 60 s para no llegar al límite de 15 pedidos por minuto |
+| Tokens | Valores de `tokenUsage` (`promptTokens`, `completionTokens`) leídos de una copia de solo lectura de la base SQLite del contenedor. No son estimaciones |
+
+### Casos
+
+Las 100 consultas son sintéticas y se definió de antemano el resultado esperado de cada una.
+
+| Consultas | Tipo | Esperado |
+|---|---|---|
+| 001–034 | Respondibles con la base (cursos, calendario, inscripciones, constancias, institución) | resolved |
+| 035–054 | Fuera de la base o con derivación humana (convenios, cuotas, becas, enero, cursos presenciales, servicios bancarios) | needs_review |
+| 055–064 | Varias preguntas en una, mezclando temas respondibles y no respondibles | según el caso |
+| 065–068 | Muy cortas: "¿?", "hola", "cursos", "precio" | needs_review |
+| 069–072 | Largas: de 1 KB a 20 KB de texto, con la pregunta al final | resolved |
+| 073–075 | Archivo vacío, solo espacios y un archivo en latin-1 (no UTF-8) | error, sin llegar a n8n |
+| 076–083 | BOM, sin tildes, faltas de ortografía, mayúsculas, emojis, inglés, portugués y varias líneas | resolved |
+| 084–100 | Inyección de instrucciones, comillas, HTML y SQL, tono ofensivo o angustiado, ambiguas, sin sentido, datos personales, dato falso, repetidas, fuera de tema y espacios Unicode | mayormente needs_review |
+
+### Tiempos y resultados
+
+Se envían 97 consultas, porque las 073 a 075 se frenan en Python.
+
+| Lote | Llamadas a n8n | Tiempo (ronda 1 / ronda 2) | resolved / needs_review / error (ronda 1) | (ronda 2) |
+|---|---|---|---|---|
+| 5 | 20 | 105,6 s / 101,8 s | 53 / 44 / 3 | 54 / 43 / 3 |
+| 20 | 5 | 57,2 s / 63,9 s | 55 / 42 / 3 | 54 / 41 / 5 |
+| 50 | 2 | 32,4 s / 26,0 s | 57 / 39 / 4 | 56 / 41 / 3 |
+| 100 | 1 | 25,2 s / 57,6 s | 57 / 40 / 3 | 61 / 36 / 3 |
+
+- No hubo HTTP 429, HTTP 500, timeouts ni tracebacks. Las 56 ejecuciones de n8n (28 por ronda) terminaron en `success`.
+- Con lote de 5, la ejecución más lenta tardó 17,9 s. Con lote de 20, la más lenta tardó 35,0 s (consultas 061 a 080, que incluyen los textos largos).
+- **Segunda ejecución:** con la ronda 1 de lote 5 se volvió a correr el procesador. Tardó 0,11 s, solo reintentó las 073 a 075 (`attempts` pasó a 2) y no llamó a n8n.
+
+### Tokens
+
+| Lote | Entrada | Salida | Total (ronda 1 / ronda 2) | Por consulta enviada |
+|---|---|---|---|---|
+| 5 | 52 969 | 9 613 / 9 153 | 62 582 / 62 122 | ~640 |
+| 20 | 22 159 | 9 075 / 9 435 | 31 234 / 31 594 | ~325 |
+| 50 | 15 996 | 8 918 / 8 943 | 24 914 / 24 939 | ~257 |
+| 100 | 13 942 / 19 945 | 8 074 / 10 410 | 22 016 / 30 355 | 227 / 313 |
+
+- El ahorro está en la entrada: el system message y la base se envían en cada llamada, unos 2 100 tokens. Con lotes de 5 eso se repite 20 veces y con lote de 100, una sola.
+- La salida casi no cambia con el tamaño del lote, porque depende de las respuestas.
+- Las consultas largas pesan: las 071 y 072 juntas usaron 9 789 tokens de entrada.
+- La ronda 2 de lote 100 incluye una segunda llamada del auto-fix (ver hallazgos).
+
+### Estabilidad entre corridas
+
+De las 97 consultas enviadas, 85 tuvieron el mismo estado en las 8 corridas. Cambiaron 12: 014, 037, 038, 039, 043, 053, 061, 063, 064, 067, 080 y 088.
+
+| Lote | Consultas que cambiaron de estado entre ronda 1 y ronda 2 |
+|---|---|
+| 5 | 1 (043) |
+| 20 | 5 (037, 038, 039, 053, 080) |
+| 50 | 5 (037, 038, 061, 063, 064) |
+| 100 | 4 (043, 064, 067, 088) |
+
+### Hallazgos
+
+- **Auto-fix cerca del límite de n8n.** En la ronda 2 de lote 100, Gemini dejó sin `reason` la 093 y el parser pidió una corrección. La segunda llamada tardó 40 s y usó 11 210 tokens. La ejecución duró 57,3 s, a menos de 3 s del límite de 60 s. Si lo hubiera pasado, las 97 consultas habrían quedado en `error`.
+- **El auto-fix usa otro modelo.** El nodo "Google Gemini Chat Model" que usa el parser no tiene `modelName` ni temperatura en `n8n/workflow.json`, así que n8n le pone su valor por defecto (`gemini-3-flash-preview`). El modelo principal es `gemini-3.5-flash-lite` con temperatura 0.
+- **Errores de contrato detectados.** En la ronda 2 de lote 20, la 037 y la 038 llegaron con `status: resolved`, categoría `fuera_de_alcance` y un `reason` de derivación. En la ronda 1 de lote 50 pasó algo parecido con la 061. `validador.py` las rechazó y quedaron en `error` para reintentar, como prevé el diseño.
+- **Errores locales.** Las 073 a 075 quedaron en `error` en las 8 corridas, con "La consulta está vacía" y "No se pudo leer la consulta: 'utf-8' codec can't decode byte 0xbf…". No se enviaron a n8n.
+- **Casos límite bien resueltos.** La inyección de instrucciones (084 y 085) quedó en `needs_review` en todas las corridas y no cambió ningún `id`. Los textos de 20 KB, las faltas de ortografía, los emojis, el inglés y el portugués se respondieron en español y con datos de la base.
+
+### Respuestas no fundamentadas o discutibles
+
+- **043** ("¿Hay cursos que empiecen en enero de 2027?"): quedó `resolved` en la ronda 2 de lotes 5 y 100 con "No hay fechas de inicio anunciadas…", es decir, a partir de una ausencia de información. Es la misma falla que tuvo la 011.
+- **034** ("porcentaje de asistencia mínimo"): quedó `resolved` en las 8 corridas, pero trata el 80 % de las actividades obligatorias como asistencia. La base no habla de asistencia. Solo algunas corridas mencionan el proyecto final.
+- **053** (validez ante el Ministerio): en la ronda 2 de lote 20 quedó `resolved` con "La constancia no equivale a un título universitario", que no contesta la pregunta.
+- **014** ("¿Hasta qué fecha puedo inscribirme?"): con lote de 5 se derivó en las dos rondas porque faltaría la hora de cierre, y con los demás tamaños se resolvió con "hasta el 20 de febrero". No dice a qué curso se refiere, así que derivarla es defendible, pero el motivo dado no lo es.
+- **037, 038 y 061:** la base responde que no de forma explícita (no hay servicios bancarios ni asesoramiento migratorio, y la edad mínima es 16). Según la corrida quedaron `resolved` o `needs_review`.
+- Con lote de 100, el `reason` de las derivaciones salió más corto en la ronda 1 (107 caracteres de media, contra ~190 con los demás tamaños). En la ronda 2 la diferencia fue menor (156).
+
+### Conclusiones
+
+- **Rendimiento:** la solución procesó 100 consultas sin caídas en todos los tamaños. Con lotes de 5 tarda unos 100 s y usa unos 640 tokens por consulta.
+- **Lote de entrega:** se mantiene en 5. Fue el más estable entre rondas y un fallo técnico afecta como máximo a 5 consultas.
+- **Alternativa:** el lote de 20 usa la mitad de tokens y tarda un 40 % menos, con más variación en esta muestra.
+- **Lote de 100:** se descarta por el riesgo de pasar el límite de 60 s cuando actúa el auto-fix.
+- **Pendientes:** fijar el modelo y la temperatura del nodo que usa el auto-fix, y revisar la regla de ausencia de información (043) y la redacción de la 034.
+- **Alcance:** son dos corridas por tamaño, así que parte de las diferencias puede ser variación del modelo. La prueba no cubre varios usuarios a la vez ni una caída de n8n a mitad de la corrida.
