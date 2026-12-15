@@ -1129,3 +1129,51 @@ Autor: Diego Arce, con asistencia de IA.
 - Se comprobó que las entradas del conflicto coincidían con las versiones de Git antes de combinarlas.
 - Pasaron las 37 pruebas con `python3 -m unittest`. Se verificaron los marcadores de las últimas pruebas y los comandos con `python3` en el HTML.
 - Pasó `git diff --check`. No se abrió la presentación en un navegador.
+
+## 2026-12-15 · Pruebas de estrés en pruebas.md
+
+### Pedido original
+
+> quiero hacer una prueba de estres a la app. Coloquemos 100 consultas en archivos txt separados variados para ver como performa
+
+> y si aumentas el tamaño de lotes si lo aumentamos considerablemente?
+
+> dale proba de nuevo una vez más, mide los consumos de tokens tambien y con esa evidencia actualicemos pruebas.md con estas pruebas de estres
+
+### Mensaje del commit
+
+`docs: agregar pruebas de estrés con 100 consultas a pruebas.md`
+
+### Cambios realizados
+
+- `docs/pruebas.md`: nueva sección "Prueba de estrés (15-dic-2026)" con el entorno, los 100 casos agrupados por tipo, las tablas de tiempos, resultados y tokens para lotes de 5, 20, 50 y 100 en dos rondas, la estabilidad entre corridas, los hallazgos, las respuestas discutibles y las conclusiones.
+- Las 100 consultas de prueba (`estres_001.txt` a `estres_100.txt`) no se agregan al repositorio. Como con los casos propios, solo se usaron en un clon temporal.
+- Decisión: el lote de entrega sigue en 5. El de 20 queda como alternativa y el de 100 se descarta por el riesgo de pasar el límite de 60 s cuando actúa el auto-fix.
+
+### Verificaciones realizadas
+
+- 8 corridas del procesador (4 tamaños por 2 rondas) contra el n8n local, con `data/state.json` vacío en cada una. 56 ejecuciones de n8n en `success`, sin HTTP 429 ni timeouts.
+- Los tokens salen del `tokenUsage` de cada ejecución, leído de una copia de solo lectura de la base del contenedor.
+- Se confirmó en `n8n/workflow.json` que el nodo "Google Gemini Chat Model" del parser no fija modelo ni temperatura.
+- Solo cambia documentación: no se corrieron las pruebas unitarias.
+
+## 2026-12-15 · Acciones posteriores a la prueba de estrés
+
+### Pedido original
+
+> le falta la parte de accionables post prueba de estres no?
+
+### Mensaje del commit
+
+`docs: agregar acciones posteriores a la prueba de estrés`
+
+### Cambios realizados
+
+- `docs/pruebas.md`: la conclusión recomienda el lote de 20 y deja el de 5 como opción conservadora. Se agregó la subsección "Acciones posteriores a la prueba de estrés" con 7 acciones propuestas, todavía no implementadas.
+- Aclaración sobre la entrada anterior: las 37 pruebas unitarias sí se corrieron antes de ese commit y pasaron.
+- No cambia `config.example.json`: sigue con `batch_size` 5.
+
+### Verificaciones realizadas
+
+- Las cifras de la conclusión salen de las tablas de la misma sección.
+- Solo cambia documentación. Las 37 pruebas unitarias pasaron con `python3 -m unittest`.
